@@ -2253,6 +2253,27 @@ async function handle(msg) {
 
   if (type === 'page:info') {
     await ready;
+    // 传 id：改成单条模式。弹窗里把某条的网址改掉后，它已不属于当前页，
+    // 但还要能接着改它的名称/目录/标签，所以改成按这一条查
+    const byId = String(msg.id || '');
+    if (byId) {
+      const node = await getNode(byId);
+      const rec = index.nodeById.get(byId);
+      if (!node || !node.url || !rec) {
+        return { ok: true, collected: 0, tags: [], cleanTitle: '', ids: [], places: [], key: '' };
+      }
+      const key = canonicalUrl(rec.url);
+      return {
+        ok: true,
+        collected: 1,
+        tags: index.keyToTags.get(key) || [],
+        cleanTitle: rec.text || node.title || rec.url,
+        ids: [rec.id],
+        places: [{ id: rec.id, parentId: rec.parentId, path: rec.path, title: rec.text, url: rec.url }],
+        key,
+        anchored: true,
+      };
+    }
     const key = canonicalUrl(msg.url || '');
     const recs = index.keyToNodes.get(key) || [];
     return {

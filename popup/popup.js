@@ -25,6 +25,7 @@ let page = { url: '', title: '', collected: 0, tags: [], ids: [], places: [], ac
 let inboxFolderId = ''; // 收件箱 id：已收藏时「移动到」选到收件箱要用
 let placesOpen = false;  // 多个收藏位置的折叠条是否摊开
 let baseline = null;     // 打开弹窗时这一页的原样，用来「撤销修改」
+let anchorId = '';       // 改过网址的那一条：已不属于本页，但还留在这儿继续编辑
 let colors = {};
 let foldersFlat = [];
 let destId = '';        // 当前收藏位置：'' = TagSpace 收件箱
@@ -212,6 +213,7 @@ async function undoEdits() {
   }
   page.activeId = baseline.places.length ? baseline.places[0].id : '';
   pageDirty = false;
+  anchorId = ''; // 网址改回去了，这条重新挂回本页
   await refresh();
   toast(missing ? `已还原，${missing} 条被删的要去回收站恢复` : '已经退回打开时的样子', !!missing);
 }
@@ -230,6 +232,7 @@ async function deletePlace(id) {
     }
     page.activeId = '';
     pageDirty = false;
+    anchorId = '';
     await refresh();
     toast('已移入回收站，可在管理台恢复');
   } catch (e) {
@@ -267,9 +270,12 @@ async function savePageUrl() {
   try {
     await send({ type: 'node:url', id: p.id, url });
     pageDirty = false;
-    page.activeId = '';
+    // 网址一改，这条就跟本页脱钩了。别把面板重置成「未收藏当前页」，
+    // 改成钉在这一条上继续编辑，底栏给「回到本页」退出
+    anchorId = p.id;
+    page.activeId = p.id;
     await refresh();
-    toast('网址已改，这条不再指向当前页');
+    toast('网址已改，这条已指向新地址');
   } catch (e) {
     toast(e.message, true);
     paintPageFields();
@@ -670,7 +676,8 @@ function insertMenuTag(tag) {
 }
 
 async function refresh() {
-  const info = await send({ type: 'page:info', url: page.url, title: page.title });
+  // anchorId 有值时改成按这一条查：网址改掉了，它已经不在当前页的收藏里
+  const info = await send({ type: 'page:info', url: page.url, title: page.title, id: anchorId || undefined });
   page.collected = info.collected;
   page.tags = info.tags;
   page.ids = info.ids || [];
@@ -680,7 +687,7 @@ async function refresh() {
   }
   // 只有一处就说「已收藏」，别拿位置数占顶栏；多收了才把处数摆出来
   const collText = page.collected
-    ? (page.places.length > 1 ? `已收藏（${page.places.length} 处）` : '已收藏')
+    ? (anchorId ? '已改指向' : (page.places.length > 1 ? `已收藏（${page.places.length} 处）` : '已收藏'))
     : '未收藏';
   const collEl = $('#pcoll');
   collEl.textContent = collText;
@@ -691,6 +698,8 @@ async function refresh() {
   btnCollect.hidden = false;
   btnCollect.textContent = page.collected ? '取消收藏' : '收藏';
   btnCollect.classList.toggle('danger', page.collected > 0);
+  const back = $('#btnBack');
+  if (back) back.hidden = !anchorId;
   const destRow = $('#destRow');
   if (destRow) destRow.hidden = false;
   // 已收藏时这一行不是「收藏到」而是「移动到」，选了目录就把这条挪过去
@@ -793,6 +802,13 @@ async function boot() {
 
 const undoBtn = $('#btnUndo');
 if (undoBtn) undoBtn.addEventListener('click', undoEdits);
+const backBtn = $('#btnBack');
+if (backBtn) backBtn.addEventListener('click', async () => {
+  anchorId = '';
+  page.activeId = '';
+  await refresh();
+});
+
 ptitleInput.addEventListener('input', () => { pageDirty = true; });
 purlInput.addEventListener('input', () => { pageDirty = true; });
 // 已收藏时离开输入框就把改动写回那一条书签（未收藏时等按「收藏」一起提交）

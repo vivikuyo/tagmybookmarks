@@ -2307,6 +2307,10 @@ ok(cssSrc.includes('.tagchip .chip-name') && cssSrc.includes('max-width: 220px')
   ok(pj.includes('function takeBaseline()') && pj.includes('function hasEdits()') && pj.includes('b.hidden = !hasEdits()'), 'T192q 打开弹窗时记一份原样，改了之后才把按钮亮出来');
   ok(pj.includes("send({ type: 'node:url', id: b.id, url: b.url })") && pj.includes("send({ type: 'node:rename', id: b.id, title: b.title })") && pj.includes("send({ type: 'bookmarks:move', ids: [b.id], parentId: b.parentId })"), 'T192r 撤销按网址→名称→目录逐条还原');
   ok(pj.includes("send({ type: 'tags:clear', ids })") && pj.includes("baseline.tags.length") && pj.includes("'已经退回打开时的样子'"), 'T192s 标签清掉再补回打开时那套，还原后给提示');
+  ok(bg.includes('const byId = String(msg.id || \'\');') && bg.includes('anchored: true'), 'T192t page:info 支持按单条 id 查，改完网址还能接着改这一条');
+  ok(pj.includes('anchorId = p.id;') && pj.includes('? \'已改指向\''), 'T192u 改网址后不退回「未收藏」，改成钉在这一条上，顶栏写「已改指向」');
+  ok(ph.includes('id="btnBack"') && pj.includes("back.hidden = !anchorId"), 'T192v 单条模式底栏多一颗「回到本页」');
+  ok(pj.includes("anchorId = ''; // 网址改回去了，这条重新挂回本页"), 'T192w 撤销修改把网址改回去后，这一条重新挂回本页');
 }
 
   ok(pj.includes("destId = saved && foldersFlat.some((f) => f.id === saved) ? saved : ''") && pj.includes('parentId: destId || undefined,'), 'T190g 落点记住上次选择，收藏时用这个目录');
