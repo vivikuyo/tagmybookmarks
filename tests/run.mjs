@@ -2300,6 +2300,9 @@ ok(cssSrc.includes('.tagchip .chip-name') && cssSrc.includes('max-width: 220px')
   ok(pj.includes('if (!page.collected || n < 2)') && pj.includes('还收在另外') && pj.includes('placesOpen = false'), 'T192j 只收一处时不出现位置块，多收才给一行「还收在另外 N 个目录」，默认折叠');
   ok(pj.includes("page.places.length > 1 ? `已收藏（${page.places.length} 处）` : '已收藏'"), 'T192k 顶栏只收一处就写「已收藏」，不拿位置数占位');
   ok(pj.includes("send({ type: 'tags:remove', ids: page.ids"), 'T192l 标签增删仍作用于整页（标签是网址级）');
+  ok(pj.includes("btnCollect.textContent = page.collected ? '取消收藏' : '收藏'"), 'T192m 底栏按钮随状态换文案：未收藏「收藏」，已收藏「取消收藏」');
+  ok(pj.includes('if (page.collected) {\n    const p = currentPlace();') && pj.includes('await deletePlace(p.id)'), 'T192n 已收藏时那颗按钮走删除当前这一条（进回收站）');
+  ok(pc.includes('.btn.danger { color: #d9534f; }'), 'T192o 取消收藏用红字，和普通按钮区分开');
 }
 
   ok(pj.includes("destId = saved && foldersFlat.some((f) => f.id === saved) ? saved : ''") && pj.includes('parentId: destId || undefined,'), 'T190g 落点记住上次选择，收藏时用这个目录');

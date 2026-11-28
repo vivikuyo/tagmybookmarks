@@ -618,10 +618,12 @@ async function refresh() {
   const collEl = $('#pcoll');
   collEl.textContent = collText;
   collEl.title = collText; // 顶栏放不下就省略号，悬停看全
-  btnCollect.hidden = page.collected > 0;
-  // 已收藏时底栏没内容了，整条收掉，别留一条空背景
+  // 底栏始终有一个动作：没收藏是「收藏」，已收藏是「取消收藏」
   const foot = $('.foot');
-  if (foot) foot.hidden = page.collected > 0;
+  if (foot) foot.hidden = false;
+  btnCollect.hidden = false;
+  btnCollect.textContent = page.collected ? '取消收藏' : '收藏';
+  btnCollect.classList.toggle('danger', page.collected > 0);
   const destRow = $('#destRow');
   if (destRow) destRow.hidden = false;
   // 已收藏时这一行不是「收藏到」而是「移动到」，选了目录就把这条挪过去
@@ -675,6 +677,12 @@ async function addTags() {
 }
 
 async function collectOnly() {
+  // 已收藏时这颗按钮反过来用：把当前选中的这一条移进回收站
+  if (page.collected) {
+    const p = currentPlace();
+    if (p) await deletePlace(p.id);
+    return;
+  }
   try {
     const target = collectTarget();
     const r = await send({

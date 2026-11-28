@@ -133,6 +133,8 @@ body {
 }
 .btn:hover { border-color: var(--accent); color: var(--accent); }
 .btn.ghost { background: transparent; }
+.btn.danger { color: #d9534f; }
+.btn.danger:hover { border-color: #d9534f; color: #d9534f; }
 
 .foot {
   display: flex; align-items: center; gap: 8px;
