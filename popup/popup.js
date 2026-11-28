@@ -24,6 +24,7 @@ const DEST_KEY = 'ui:dest';
 let page = { url: '', title: '', collected: 0, tags: [], ids: [], places: [], activeId: '' };
 let inboxFolderId = ''; // 收件箱 id：已收藏时「移动到」选到收件箱要用
 let placesOpen = false;  // 多个收藏位置的折叠条是否摊开
+let baseline = null;     // 打开弹窗时这一页的原样，用来「撤销修改」
 let colors = {};
 let foldersFlat = [];
 let destId = '';        // 当前收藏位置：'' = TagSpace 收件箱
@@ -147,6 +148,72 @@ function renderPlaces() {
     row.append(pick, del);
     box.append(row);
   });
+}
+
+function takeBaseline() {
+  baseline = {
+    tags: [...page.tags],
+    places: page.places.map((p) => ({
+      id: p.id, parentId: p.parentId, path: p.path, title: p.title, url: p.url,
+    })),
+  };
+}
+
+/** 名称、网址、目录、标签，只要和打开时不一样就算改过 */
+function hasEdits() {
+  if (!baseline || !page.collected) return false;
+  const cur = page.places;
+  const base = baseline.places;
+  if (cur.length !== base.length) return true;
+  for (const b of base) {
+    const p = cur.find((x) => x.id === b.id);
+    if (!p) return true;
+    if ((p.title || '') !== (b.title || '') || (p.url || '') !== (b.url || '') || (p.path || '') !== (b.path || '')) return true;
+  }
+  if (page.tags.length !== baseline.tags.length) return true;
+  if (page.tags.some((t) => !baseline.tags.includes(t))) return true;
+  return false;
+}
+
+function paintUndo() {
+  const b = $('#btnUndo');
+  if (!b) return;
+  b.hidden = !hasEdits();
+}
+
+/**
+ * 退回打开弹窗时的样子：网址先改回去（决定标签写哪一批），再改名称、挪回原目录，最后补回标签。
+ * 每一步都幂等，没改过的条目原样不动。
+ */
+async function undoEdits() {
+  if (!baseline || !page.collected) return;
+  if (!hasEdits()) {
+    toast('这次没改过什么');
+    return;
+  }
+  let missing = 0;
+  for (const b of baseline.places) {
+    try {
+      await send({ type: 'node:url', id: b.id, url: b.url });
+    } catch {
+      missing++; // 这条大概被删进回收站了，救不回来
+      continue;
+    }
+    try { await send({ type: 'node:rename', id: b.id, title: b.title }); } catch {}
+    try { await send({ type: 'bookmarks:move', ids: [b.id], parentId: b.parentId }); } catch {}
+  }
+  const sameTags = page.tags.length === baseline.tags.length && page.tags.every((t) => baseline.tags.includes(t));
+  if (!sameTags) {
+    const ids = baseline.places.map((b) => b.id);
+    try {
+      await send({ type: 'tags:clear', ids });
+      if (baseline.tags.length) await send({ type: 'tags:add', ids, tags: baseline.tags });
+    } catch {}
+  }
+  page.activeId = baseline.places.length ? baseline.places[0].id : '';
+  pageDirty = false;
+  await refresh();
+  toast(missing ? `已还原，${missing} 条被删的要去回收站恢复` : '已经退回打开时的样子', !!missing);
 }
 
 async function deletePlace(id) {
@@ -632,10 +699,12 @@ async function refresh() {
   // 已收藏也能改：名称/网址改的是下面选中的那一条
   ptitleInput.readOnly = false;
   purlInput.readOnly = false;
+  if (!baseline && page.collected) takeBaseline();
   paintPageFields();
   paintDestPick();
   renderPlaces();
   renderTags();
+  paintUndo();
   renderTagMenu(); // 本页标签变了，候选里的"已有标签"要跟着更新
 }
 
@@ -722,6 +791,8 @@ async function boot() {
   renderPreview();
 }
 
+const undoBtn = $('#btnUndo');
+if (undoBtn) undoBtn.addEventListener('click', undoEdits);
 ptitleInput.addEventListener('input', () => { pageDirty = true; });
 purlInput.addEventListener('input', () => { pageDirty = true; });
 // 已收藏时离开输入框就把改动写回那一条书签（未收藏时等按「收藏」一起提交）

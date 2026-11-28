@@ -66,6 +66,12 @@ body {
 .ptitle:not([readonly]):hover, .purl:not([readonly]):hover { border-bottom-color: var(--line); }
 .ptitle:focus, .purl:focus { border-bottom-color: var(--accent); }
 .ptitle[readonly], .purl[readonly] { cursor: default; }
+.undo {
+  border: 1px solid var(--line); background: none; color: var(--text-dim);
+  font: inherit; font-size: 10.5px; line-height: 1; padding: 3px 6px; border-radius: 5px;
+  cursor: pointer; white-space: nowrap;
+}
+.undo:hover { border-color: var(--accent); color: var(--accent); }
 .pcoll {
   font-size: 11px; color: var(--text-dim);
   max-width: 96px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;

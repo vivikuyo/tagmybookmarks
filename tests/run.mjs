@@ -2288,7 +2288,7 @@ ok(cssSrc.includes('.tagchip .chip-name') && cssSrc.includes('max-width: 220px')
   const pj = readFileSync(new URL('../popup/popup.js', import.meta.url), 'utf8');
   const pc = readFileSync(new URL('../popup/popup.css', import.meta.url), 'utf8');
   const bg = readFileSync(new URL('../background.js', import.meta.url), 'utf8');
-  ok(bg.includes('places: recs.map((r) => ({ id: r.id, path: r.path, title: r.text, url: r.url }))'), 'T192a page:info 把每个收藏位置单独带回来');
+  ok(bg.includes('places: recs.map((r) => ({ id: r.id, parentId: r.parentId, path: r.path, title: r.text, url: r.url }))'), 'T192a page:info 把每个收藏位置单独带回来');
   ok(bg.includes('inboxId: await ensureInbox()'), 'T192b folders:list 顺带给出收件箱 id，移动到收件箱不用再猜');
   ok(ph.includes('<div id="places" class="places" hidden></div>') && ph.indexOf('id="places"') < ph.indexOf('id="tags"'), 'T192c 收藏位置列表在标签上方');
   ok(pj.includes('function renderPlaces()') && pj.includes('function selectPlace(id)') && pj.includes('row.dataset.active'), 'T192d 位置逐条列出，点一条切到那一条上编辑');
@@ -2303,6 +2303,10 @@ ok(cssSrc.includes('.tagchip .chip-name') && cssSrc.includes('max-width: 220px')
   ok(pj.includes("btnCollect.textContent = page.collected ? '取消收藏' : '收藏'"), 'T192m 底栏按钮随状态换文案：未收藏「收藏」，已收藏「取消收藏」');
   ok(pj.includes('if (page.collected) {\n    const p = currentPlace();') && pj.includes('await deletePlace(p.id)'), 'T192n 已收藏时那颗按钮走删除当前这一条（进回收站）');
   ok(pc.includes('.btn.danger { color: #d9534f; }'), 'T192o 取消收藏用红字，和普通按钮区分开');
+  ok(ph.includes('id="btnUndo"') && ph.indexOf('id="btnUndo"') < ph.indexOf('id="pcoll"'), 'T192p 「撤销修改」在已收藏状态左边，改动后才出现');
+  ok(pj.includes('function takeBaseline()') && pj.includes('function hasEdits()') && pj.includes('b.hidden = !hasEdits()'), 'T192q 打开弹窗时记一份原样，改了之后才把按钮亮出来');
+  ok(pj.includes("send({ type: 'node:url', id: b.id, url: b.url })") && pj.includes("send({ type: 'node:rename', id: b.id, title: b.title })") && pj.includes("send({ type: 'bookmarks:move', ids: [b.id], parentId: b.parentId })"), 'T192r 撤销按网址→名称→目录逐条还原');
+  ok(pj.includes("send({ type: 'tags:clear', ids })") && pj.includes("baseline.tags.length") && pj.includes("'已经退回打开时的样子'"), 'T192s 标签清掉再补回打开时那套，还原后给提示');
 }
 
   ok(pj.includes("destId = saved && foldersFlat.some((f) => f.id === saved) ? saved : ''") && pj.includes('parentId: destId || undefined,'), 'T190g 落点记住上次选择，收藏时用这个目录');
