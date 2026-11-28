@@ -2297,7 +2297,9 @@ ok(cssSrc.includes('.tagchip .chip-name') && cssSrc.includes('max-width: 220px')
   ok(pj.includes('async function deletePlace(id)') && pj.includes("send({ type: 'delete', ids: [id] })") && pj.includes('r.needTrash'), 'T192g 每条位置都能删，没回收站就提示');
   ok(pj.includes("cap.textContent = page.collected ? '移动到' : '收藏到'"), 'T192h 已收藏时这一行文案变「移动到」');
   ok(pc.includes('.places {') && pc.includes('max-height: 108px') && pc.includes('.place-row[data-active]'), 'T192i 位置列表限高滚动，选中的那条高亮');
-  ok(pj.includes('标签按网址共用') && pj.includes("send({ type: 'tags:remove', ids: page.ids"), 'T192j 说明标签是网址级共用，标签增删仍作用于整页');
+  ok(pj.includes('if (!page.collected || n < 2)') && pj.includes('还收在另外') && pj.includes('placesOpen = false'), 'T192j 只收一处时不出现位置块，多收才给一行「还收在另外 N 个目录」，默认折叠');
+  ok(pj.includes("page.places.length > 1 ? `已收藏（${page.places.length} 处）` : '已收藏'"), 'T192k 顶栏只收一处就写「已收藏」，不拿位置数占位');
+  ok(pj.includes("send({ type: 'tags:remove', ids: page.ids"), 'T192l 标签增删仍作用于整页（标签是网址级）');
 }
 
   ok(pj.includes("destId = saved && foldersFlat.some((f) => f.id === saved) ? saved : ''") && pj.includes('parentId: destId || undefined,'), 'T190g 落点记住上次选择，收藏时用这个目录');

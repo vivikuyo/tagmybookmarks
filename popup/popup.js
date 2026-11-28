@@ -23,6 +23,7 @@ const DEST_KEY = 'ui:dest';
 
 let page = { url: '', title: '', collected: 0, tags: [], ids: [], places: [], activeId: '' };
 let inboxFolderId = ''; // 收件箱 id：已收藏时「移动到」选到收件箱要用
+let placesOpen = false;  // 多个收藏位置的折叠条是否摊开
 let colors = {};
 let foldersFlat = [];
 let destId = '';        // 当前收藏位置：'' = TagSpace 收件箱
@@ -84,21 +85,40 @@ function selectPlace(id) {
   renderPlaces();
 }
 
-/** 同一网址被收在几个目录，逐条列出来：点一条切过去改，× 删掉这一条 */
+/**
+ * 收在几个目录本来不是常态，多收的那几处才值得提。
+ * 只收了一处时整块不出现——上面「移动到」那一行已经写着它在哪个目录。
+ */
 function renderPlaces() {
   const box = $('#places');
   if (!box) return;
-  if (!page.collected || !page.places.length) {
+  const n = page.places.length;
+  if (!page.collected || n < 2) {
     box.hidden = true;
     box.textContent = '';
+    placesOpen = false;
     return;
   }
   box.hidden = false;
   box.textContent = '';
-  const head = document.createElement('div');
-  head.className = 'places-head';
-  head.textContent = `收藏位置 ${page.places.length} 处（标签按网址共用）`;
-  box.append(head);
+  const fold = document.createElement('button');
+  fold.type = 'button';
+  fold.className = 'places-fold';
+  fold.title = '这个网址被收在好几个目录';
+  const label = document.createElement('span');
+  label.textContent = placesOpen
+    ? `共 ${n} 处，收起`
+    : `还收在另外 ${n - 1} 个目录，展开`;
+  const arrow = document.createElement('span');
+  arrow.className = 'places-arrow';
+  arrow.textContent = placesOpen ? '▴' : '▾';
+  fold.append(label, arrow);
+  fold.addEventListener('click', () => {
+    placesOpen = !placesOpen;
+    renderPlaces();
+  });
+  box.append(fold);
+  if (!placesOpen) return;
   page.places.forEach((p) => {
     const row = document.createElement('div');
     row.className = 'place-row';
@@ -591,7 +611,10 @@ async function refresh() {
   if (!page.places.some((p) => p.id === page.activeId)) {
     page.activeId = page.places.length ? page.places[0].id : '';
   }
-  const collText = page.collected ? `已收藏（${page.collected} 个位置）` : '未收藏';
+  // 只有一处就说「已收藏」，别拿位置数占顶栏；多收了才把处数摆出来
+  const collText = page.collected
+    ? (page.places.length > 1 ? `已收藏（${page.places.length} 处）` : '已收藏')
+    : '未收藏';
   const collEl = $('#pcoll');
   collEl.textContent = collText;
   collEl.title = collText; // 顶栏放不下就省略号，悬停看全
