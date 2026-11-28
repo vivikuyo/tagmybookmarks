@@ -71,6 +71,29 @@ body {
   max-width: 96px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 }
 
+/* 收藏位置：同一网址被收在几个目录，逐条列出来，点一条就切到那一条上编辑 */
+.places {
+  display: flex; flex-direction: column; gap: 1px;
+  padding: 4px 10px 2px; max-height: 108px; overflow-y: auto;
+}
+.places-head { font-size: 10.5px; color: var(--text-dim); padding: 0 0 2px; }
+.place-row { display: flex; align-items: center; gap: 4px; }
+.place-pick {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 5px;
+  padding: 2px 5px; border: 1px solid transparent; border-radius: 5px;
+  background: none; color: var(--text-dim); font: inherit; font-size: 11.5px;
+  text-align: left; cursor: pointer;
+}
+.place-pick:hover { background: var(--bg-soft); }
+.place-row[data-active] .place-pick { color: var(--text); background: var(--bg-soft); border-color: var(--line); }
+.place-mark { flex: 0 0 auto; width: 10px; color: var(--accent); }
+.place-path { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.place-del {
+  flex: 0 0 auto; border: 0; background: none; color: var(--text-dim);
+  font-size: 13px; line-height: 1; padding: 2px 5px; border-radius: 5px; cursor: pointer;
+}
+.place-del:hover { color: #d9534f; background: var(--bg-soft); }
+
 .tags {
   display: flex; flex-wrap: wrap; gap: 4px;
   padding: 6px 10px;

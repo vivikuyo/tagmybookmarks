@@ -2146,7 +2146,7 @@ async function handle(msg) {
       }
       return out;
     };
-    return { ok: true, tree: build(tree, 0, '') };
+    return { ok: true, tree: build(tree, 0, ''), inboxId: await ensureInbox() };
   }
 
   if (type === 'bookmark:create') {
@@ -2261,6 +2261,8 @@ async function handle(msg) {
       tags: index.keyToTags.get(key) || [],
       cleanTitle: index.keyToText.get(key) || msg.title || '',
       ids: recs.map((r) => r.id),
+      // 每个收藏位置单独一条：弹窗里要能看出收在哪儿、改哪一条、删哪一条
+      places: recs.map((r) => ({ id: r.id, path: r.path, title: r.text, url: r.url })),
       key,
     };
   }

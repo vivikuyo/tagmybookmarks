@@ -21,7 +21,8 @@ const tagMenuEl = $('#tagMenu');
 
 const DEST_KEY = 'ui:dest';
 
-let page = { url: '', title: '', collected: 0, tags: [], ids: [] };
+let page = { url: '', title: '', collected: 0, tags: [], ids: [], places: [], activeId: '' };
+let inboxFolderId = ''; // 收件箱 id：已收藏时「移动到」选到收件箱要用
 let colors = {};
 let foldersFlat = [];
 let destId = '';        // 当前收藏位置：'' = TagSpace 收件箱
@@ -57,10 +58,135 @@ function collectTarget() {
   return { url, title };
 }
 
+function currentPlace() {
+  return page.places.find((p) => p.id === page.activeId) || null;
+}
+
 function paintPageFields() {
   if (pageDirty) return;
-  ptitleInput.value = page.title || page.url;
-  purlInput.value = page.url;
+  const p = page.collected ? currentPlace() : null;
+  ptitleInput.value = p ? (p.title || p.url) : (page.title || page.url);
+  purlInput.value = p ? p.url : page.url;
+}
+
+/** 收藏位置的路径只取末两级，太长会把这个小窗撑破 */
+function placePathText(p) {
+  const segs = p && p.path ? p.path.split(PATH_SEP).filter(Boolean) : [];
+  return segs.length ? segs.slice(-2).join(' › ') : '（未分类）';
+}
+
+function selectPlace(id) {
+  if (!page.places.some((p) => p.id === id)) return;
+  page.activeId = id;
+  pageDirty = false;
+  paintPageFields();
+  paintDestPick();
+  renderPlaces();
+}
+
+/** 同一网址被收在几个目录，逐条列出来：点一条切过去改，× 删掉这一条 */
+function renderPlaces() {
+  const box = $('#places');
+  if (!box) return;
+  if (!page.collected || !page.places.length) {
+    box.hidden = true;
+    box.textContent = '';
+    return;
+  }
+  box.hidden = false;
+  box.textContent = '';
+  const head = document.createElement('div');
+  head.className = 'places-head';
+  head.textContent = `收藏位置 ${page.places.length} 处（标签按网址共用）`;
+  box.append(head);
+  page.places.forEach((p) => {
+    const row = document.createElement('div');
+    row.className = 'place-row';
+    if (p.id === page.activeId) row.dataset.active = '1';
+    const pick = document.createElement('button');
+    pick.type = 'button';
+    pick.className = 'place-pick';
+    pick.title = p.path || '（未分类）';
+    const mark = document.createElement('span');
+    mark.className = 'place-mark';
+    mark.textContent = p.id === page.activeId ? '●' : '○';
+    const pathEl = document.createElement('span');
+    pathEl.className = 'place-path';
+    pathEl.textContent = placePathText(p);
+    pick.append(mark, pathEl);
+    pick.addEventListener('click', () => selectPlace(p.id));
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'place-del';
+    del.title = '把这一条移入回收站';
+    del.textContent = '×';
+    del.addEventListener('click', (e) => {
+      e.stopPropagation();
+      deletePlace(p.id);
+    });
+    row.append(pick, del);
+    box.append(row);
+  });
+}
+
+async function deletePlace(id) {
+  const n = page.places.length;
+  const ask = n > 1
+    ? '把这一条移入回收站？（标签在其他位置照样保留）'
+    : '这是唯一的一条，删掉后这一页就变回未收藏了，继续？';
+  if (!window.confirm(ask)) return;
+  try {
+    const r = await send({ type: 'delete', ids: [id] });
+    if (r && r.needTrash) {
+      toast('还没设置回收站，先到管理台设一下再删', true);
+      return;
+    }
+    page.activeId = '';
+    pageDirty = false;
+    await refresh();
+    toast('已移入回收站，可在管理台恢复');
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+async function savePageTitle() {
+  const p = currentPlace();
+  if (!p) return;
+  const title = ptitleInput.value.trim();
+  if (!title || title === p.title) {
+    paintPageFields();
+    return;
+  }
+  try {
+    await send({ type: 'node:rename', id: p.id, title });
+    pageDirty = false;
+    await refresh();
+    toast('名称已改');
+  } catch (e) {
+    toast(e.message, true);
+    paintPageFields();
+  }
+}
+
+async function savePageUrl() {
+  const p = currentPlace();
+  if (!p) return;
+  const url = purlInput.value.trim();
+  if (!url || url === p.url) {
+    paintPageFields();
+    return;
+  }
+  try {
+    await send({ type: 'node:url', id: p.id, url });
+    pageDirty = false;
+    page.activeId = '';
+    await refresh();
+    toast('网址已改，这条不再指向当前页');
+  } catch (e) {
+    toast(e.message, true);
+    paintPageFields();
+  }
 }
 
 function tagsFromInput(value) {
@@ -136,6 +262,13 @@ function paintDestPick() {
   if (destFailed) {
     destPickText.textContent = '目录加载失败，点此重试';
     destPick.title = '目录加载失败，点此重试';
+    return;
+  }
+  if (page.collected) {
+    const p = currentPlace();
+    const segs = p && p.path ? p.path.split(PATH_SEP).filter(Boolean) : [];
+    destPickText.textContent = segs.length ? segs.slice(-2).join(' › ') : '（未分类）';
+    destPick.title = segs.length ? `这条收在：${segs.join(' › ')}` : '点此把这条移到别的目录';
     return;
   }
   const f = destId ? foldersFlat.find((x) => x.id === destId) : null;
@@ -267,7 +400,27 @@ function closeDest() {
   mainView.hidden = false;
 }
 
-function pickDest(id) {
+async function pickDest(id) {
+  // 已收藏：这次点目录是「移动这一条」，不改以后收藏的默认落点
+  if (page.collected) {
+    const p = currentPlace();
+    closeDest();
+    if (!p) return;
+    try {
+      const parentId = id || inboxFolderId;
+      if (!parentId) {
+        toast('收件箱还没准备好，稍等一下再试', true);
+        return;
+      }
+      await send({ type: 'bookmarks:move', ids: [p.id], parentId });
+      pageDirty = false;
+      await refresh();
+      toast('已经挪过去了');
+    } catch (e) {
+      toast(e.message, true);
+    }
+    return;
+  }
   destId = id || '';
   chrome.storage.local.set({ [DEST_KEY]: destId }).catch(() => {});
   paintDestPick();
@@ -288,6 +441,7 @@ async function loadFolders() {
     try {
       const r = await send({ type: 'folders:list' });
       tree = r.tree || [];
+      if (r.inboxId) inboxFolderId = r.inboxId;
       destFailed = false;
       break;
     } catch (e) {
@@ -433,6 +587,10 @@ async function refresh() {
   page.collected = info.collected;
   page.tags = info.tags;
   page.ids = info.ids || [];
+  page.places = info.places || [];
+  if (!page.places.some((p) => p.id === page.activeId)) {
+    page.activeId = page.places.length ? page.places[0].id : '';
+  }
   const collText = page.collected ? `已收藏（${page.collected} 个位置）` : '未收藏';
   const collEl = $('#pcoll');
   collEl.textContent = collText;
@@ -442,11 +600,16 @@ async function refresh() {
   const foot = $('.foot');
   if (foot) foot.hidden = page.collected > 0;
   const destRow = $('#destRow');
-  if (destRow) destRow.hidden = page.collected > 0;
-  // 已收藏的书签不在这一屏改名改网址（那要动已有书签），这里只做本次收藏的预填
-  ptitleInput.readOnly = page.collected > 0;
-  purlInput.readOnly = page.collected > 0;
+  if (destRow) destRow.hidden = false;
+  // 已收藏时这一行不是「收藏到」而是「移动到」，选了目录就把这条挪过去
+  const cap = $('#destCap');
+  if (cap) cap.textContent = page.collected ? '移动到' : '收藏到';
+  // 已收藏也能改：名称/网址改的是下面选中的那一条
+  ptitleInput.readOnly = false;
+  purlInput.readOnly = false;
   paintPageFields();
+  paintDestPick();
+  renderPlaces();
   renderTags();
   renderTagMenu(); // 本页标签变了，候选里的"已有标签"要跟着更新
 }
@@ -530,6 +693,9 @@ async function boot() {
 
 ptitleInput.addEventListener('input', () => { pageDirty = true; });
 purlInput.addEventListener('input', () => { pageDirty = true; });
+// 已收藏时离开输入框就把改动写回那一条书签（未收藏时等按「收藏」一起提交）
+ptitleInput.addEventListener('blur', () => { if (page.collected) savePageTitle(); });
+purlInput.addEventListener('blur', () => { if (page.collected) savePageUrl(); });
 
 btnCollect.addEventListener('click', collectOnly);
 

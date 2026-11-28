@@ -2272,7 +2272,7 @@ ok(cssSrc.includes('.tagchip .chip-name') && cssSrc.includes('max-width: 220px')
   const ph = readFileSync(new URL('../popup/popup.html', import.meta.url), 'utf8');
   const pj = readFileSync(new URL('../popup/popup.js', import.meta.url), 'utf8');
   ok(ph.indexOf('id="destRow"') < ph.indexOf('id="ptitle"') && ph.indexOf('id="pcoll"') < ph.indexOf('id="btnSpace"') && ph.indexOf('id="pcoll"') < ph.indexOf('</header>'), 'T191a 「收藏到」在标题上方，状态挪到顶栏设置按钮左侧');
-  ok(ph.includes('<input id="ptitle"') && ph.includes('<input id="purl"') && pj.includes('ptitleInput.readOnly = page.collected > 0'), 'T191b 名称/网址是输入框，已收藏时转只读');
+  ok(ph.includes('<input id="ptitle"') && ph.includes('<input id="purl"') && pj.includes('ptitleInput.readOnly = false') && pj.includes('savePageTitle'), 'T191b 名称/网址是输入框，已收藏时也能改');
   ok(pj.includes('function collectTarget()') && pj.includes('const target = collectTarget();') && pj.includes('page.url = target.url;'), 'T191c 收藏用输入框里的值，收藏后状态查询跟着改过的网址走');
   ok(pj.includes('if (pageDirty) return;') && pj.includes('pageDirty = true;'), 'T191d 手改过的名称/网址不被刷新覆盖');
   ok(!ph.includes('先收藏，才能挂标签') && !pj.includes('先收藏，才能挂标签') && !ph.includes('id="hint"'), 'T191e 去掉底部「先收藏，才能挂标签」');
@@ -2280,6 +2280,24 @@ ok(cssSrc.includes('.tagchip .chip-name') && cssSrc.includes('max-width: 220px')
   ok(pj.includes('box.hidden = !page.collected;') && !pj.includes('这个页面还没被收藏'), 'T191g 未收藏时不再重复一句状态');
   ok(ph.includes('id="destHead"') && pj.includes("destHead.addEventListener('click', closeDest)"), 'T191h 目录页顶部整条都是返回热区');
   ok(ph.includes('hidden>收藏</button>') && pc.includes('.foot .btn { flex: 1 1 auto; width: 100%; }'), 'T191i 底部按钮改叫「收藏」并铺满整条');
+}
+
+// T192：已收藏页面就地编辑——多位置列表、改名改网址、移动目录、删某一条
+{
+  const ph = readFileSync(new URL('../popup/popup.html', import.meta.url), 'utf8');
+  const pj = readFileSync(new URL('../popup/popup.js', import.meta.url), 'utf8');
+  const pc = readFileSync(new URL('../popup/popup.css', import.meta.url), 'utf8');
+  const bg = readFileSync(new URL('../background.js', import.meta.url), 'utf8');
+  ok(bg.includes('places: recs.map((r) => ({ id: r.id, path: r.path, title: r.text, url: r.url }))'), 'T192a page:info 把每个收藏位置单独带回来');
+  ok(bg.includes('inboxId: await ensureInbox()'), 'T192b folders:list 顺带给出收件箱 id，移动到收件箱不用再猜');
+  ok(ph.includes('<div id="places" class="places" hidden></div>') && ph.indexOf('id="places"') < ph.indexOf('id="tags"'), 'T192c 收藏位置列表在标签上方');
+  ok(pj.includes('function renderPlaces()') && pj.includes('function selectPlace(id)') && pj.includes('row.dataset.active'), 'T192d 位置逐条列出，点一条切到那一条上编辑');
+  ok(pj.includes('async function savePageTitle()') && pj.includes("send({ type: 'node:rename', id: p.id, title })") && pj.includes("send({ type: 'node:url', id: p.id, url })"), 'T192e 名称/网址改的是选中的那一条');
+  ok(pj.includes("send({ type: 'bookmarks:move', ids: [p.id], parentId })"), 'T192f 已收藏时点目录是移动这一条，不动默认落点');
+  ok(pj.includes('async function deletePlace(id)') && pj.includes("send({ type: 'delete', ids: [id] })") && pj.includes('r.needTrash'), 'T192g 每条位置都能删，没回收站就提示');
+  ok(pj.includes("cap.textContent = page.collected ? '移动到' : '收藏到'"), 'T192h 已收藏时这一行文案变「移动到」');
+  ok(pc.includes('.places {') && pc.includes('max-height: 108px') && pc.includes('.place-row[data-active]'), 'T192i 位置列表限高滚动，选中的那条高亮');
+  ok(pj.includes('标签按网址共用') && pj.includes("send({ type: 'tags:remove', ids: page.ids"), 'T192j 说明标签是网址级共用，标签增删仍作用于整页');
 }
 
   ok(pj.includes("destId = saved && foldersFlat.some((f) => f.id === saved) ? saved : ''") && pj.includes('parentId: destId || undefined,'), 'T190g 落点记住上次选择，收藏时用这个目录');
