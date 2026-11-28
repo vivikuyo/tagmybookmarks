@@ -2271,12 +2271,12 @@ ok(cssSrc.includes('.tagchip .chip-name') && cssSrc.includes('max-width: 220px')
 {
   const ph = readFileSync(new URL('../popup/popup.html', import.meta.url), 'utf8');
   const pj = readFileSync(new URL('../popup/popup.js', import.meta.url), 'utf8');
-  ok(ph.indexOf('id="ptitle"') < ph.indexOf('id="destRow"') && ph.indexOf('id="destRow"') < ph.indexOf('id="pcoll"'), 'T191a 「收藏到」排在名称/网址之后、状态行之前');
+  ok(ph.indexOf('id="destRow"') < ph.indexOf('id="ptitle"') && ph.indexOf('id="pcoll"') < ph.indexOf('id="btnSpace"') && ph.indexOf('id="pcoll"') < ph.indexOf('</header>'), 'T191a 「收藏到」在标题上方，状态挪到顶栏设置按钮左侧');
   ok(ph.includes('<input id="ptitle"') && ph.includes('<input id="purl"') && pj.includes('ptitleInput.readOnly = page.collected > 0'), 'T191b 名称/网址是输入框，已收藏时转只读');
   ok(pj.includes('function collectTarget()') && pj.includes('const target = collectTarget();') && pj.includes('page.url = target.url;'), 'T191c 收藏用输入框里的值，收藏后状态查询跟着改过的网址走');
   ok(pj.includes('if (pageDirty) return;') && pj.includes('pageDirty = true;'), 'T191d 手改过的名称/网址不被刷新覆盖');
   ok(!ph.includes('先收藏，才能挂标签') && !pj.includes('先收藏，才能挂标签') && !ph.includes('id="hint"'), 'T191e 去掉底部「先收藏，才能挂标签」');
-  ok(ph.includes('Tag 用「，」或「空格」分开，带空格的 Tag 加「""」。（示例）'), 'T191f 提示文案改成新写法');
+  ok(ph.includes('placeholder="用「，」或「空格」分隔，带空格的 Tag 加「“”」。"') && !ph.includes('hint-line'), 'T191f 提示并入输入框 placeholder，底部那行撤掉');
   ok(pj.includes('box.hidden = !page.collected;') && !pj.includes('这个页面还没被收藏'), 'T191g 未收藏时不再重复一句状态');
 }
 

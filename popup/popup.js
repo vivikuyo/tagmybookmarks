@@ -459,9 +459,10 @@ async function refresh() {
   page.collected = info.collected;
   page.tags = info.tags;
   page.ids = info.ids || [];
-  $('#pcoll').textContent = page.collected
-    ? `已收藏（${page.collected} 个位置）`
-    : '未收藏';
+  const collText = page.collected ? `已收藏（${page.collected} 个位置）` : '未收藏';
+  const collEl = $('#pcoll');
+  collEl.textContent = collText;
+  collEl.title = collText; // 顶栏放不下就省略号，悬停看全
   btnCollect.hidden = page.collected > 0;
   const destRow = $('#destRow');
   if (destRow) destRow.hidden = page.collected > 0;

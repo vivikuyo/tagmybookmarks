@@ -67,7 +67,10 @@ body {
 .ptitle:not([readonly]):hover, .purl:not([readonly]):hover { border-bottom-color: var(--line); }
 .ptitle:focus, .purl:focus { border-bottom-color: var(--accent); }
 .ptitle[readonly], .purl[readonly] { cursor: default; }
-.pcoll { margin-top: 4px; font-size: 11px; color: var(--text-dim); }
+.pcoll {
+  font-size: 11px; color: var(--text-dim);
+  max-width: 96px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
 
 .tags {
   display: flex; flex-wrap: wrap; gap: 4px;
@@ -144,10 +147,8 @@ body {
 .tag-preview { display: flex; gap: 5px; flex-wrap: wrap; align-items: baseline; padding: 0 12px 4px; }
 .chip.preview { opacity: .8; font-size: 12px; }
 
-.hint-line { padding: 0 12px 6px; font-size: 11px; color: var(--text-dim); line-height: 1.5; }
-.hint-line b { font-weight: 600; }
 
-.row-dest { display: flex; align-items: center; gap: 8px; padding: 6px 0 2px; }
+.row-dest { display: flex; align-items: center; gap: 8px; padding: 0 0 6px; }
 .dest-cap { font-size: 12px; color: var(--text-dim); flex: 0 0 auto; }
 /* 收藏位置：一行面包屑按钮，点开是可搜索的目录面板（原生 select 没法搜、缩进也撑不开） */
 .dest-pick {
