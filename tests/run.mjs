@@ -2278,10 +2278,12 @@ ok(cssSrc.includes('.tagchip .chip-name') && cssSrc.includes('max-width: 220px')
   ok(!ph.includes('先收藏，才能挂标签') && !pj.includes('先收藏，才能挂标签') && !ph.includes('id="hint"'), 'T191e 去掉底部「先收藏，才能挂标签」');
   ok(ph.includes('placeholder="用「，」或「空格」分隔，带空格的 Tag 加「“”」。"') && !ph.includes('hint-line'), 'T191f 提示并入输入框 placeholder，底部那行撤掉');
   ok(pj.includes('box.hidden = !page.collected;') && !pj.includes('这个页面还没被收藏'), 'T191g 未收藏时不再重复一句状态');
+  ok(ph.includes('id="destHead"') && pj.includes("destHead.addEventListener('click', closeDest)"), 'T191h 目录页顶部整条都是返回热区');
+  ok(ph.includes('hidden>收藏</button>') && pc.includes('.foot .btn { flex: 1 1 auto; width: 100%; }'), 'T191i 底部按钮改叫「收藏」并铺满整条');
 }
 
   ok(pj.includes("destId = saved && foldersFlat.some((f) => f.id === saved) ? saved : ''") && pj.includes('parentId: destId || undefined,'), 'T190g 落点记住上次选择，收藏时用这个目录');
-  ok(pc.includes('.dest-item') && pc.includes('min-height: 26px') && pc.includes('.dest-parent') && pc.includes('.dest-cnt'), 'T190h 目录行紧凑：26px 行高、父路径淡色、条数右对齐');
+  ok(pc.includes('min-height: 22px') && pc.includes('font-size: 10.5px') && pc.includes('.dest-parent') && pc.includes('.dest-cnt'), 'T190h 目录行压到 22px、父路径和条数降到 10.5px，一屏多塞几行');
   ok(!pc.includes('.dest {'), 'T190i 旧 select 样式清掉');
   ok(bg.includes('if (!depth && !node.title) {') && bg.includes('out.push(...build(node.children, 0, parentPath));'), 'T190j 无名根节点展开成孩子，不再出现「空名 + 全部书签」的一行');
 }

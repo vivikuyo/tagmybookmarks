@@ -13,6 +13,7 @@ const destPickText = $('#destPickText');
 const destPage = $('#destPage');
 const mainView = $('#mainView');
 const destBack = $('#destBack');
+const destHead = $('#destHead');
 const destSearch = $('#destSearch');
 const destList = $('#destList');
 const previewEl = $('#tagPreview');
@@ -437,6 +438,9 @@ async function refresh() {
   collEl.textContent = collText;
   collEl.title = collText; // 顶栏放不下就省略号，悬停看全
   btnCollect.hidden = page.collected > 0;
+  // 已收藏时底栏没内容了，整条收掉，别留一条空背景
+  const foot = $('.foot');
+  if (foot) foot.hidden = page.collected > 0;
   const destRow = $('#destRow');
   if (destRow) destRow.hidden = page.collected > 0;
   // 已收藏的书签不在这一屏改名改网址（那要动已有书签），这里只做本次收藏的预填
@@ -532,6 +536,7 @@ btnCollect.addEventListener('click', collectOnly);
 if (destPick) {
   destPick.addEventListener('click', openDest);
   if (destBack) destBack.addEventListener('click', closeDest);
+  if (destHead) destHead.addEventListener('click', closeDest); // 顶部整条都能点着返回
   destPick.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
