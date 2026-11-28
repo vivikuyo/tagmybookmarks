@@ -5,41 +5,48 @@
   <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
-  <header class="bar">
-    <span class="brand">Tag<span>MyBookmarks</span></span>
-    <span class="bar-actions">
-      <span id="pcoll" class="pcoll"></span>
-      <button id="btnSpace" class="icon" title="管理台（全页）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-      <button id="btnPanel" class="link" title="打开侧边栏">面板</button>
-    </span>
-  </header>
+  <div id="mainView" class="main-view">
+    <header class="bar">
+      <span class="brand">Tag<span>MyBookmarks</span></span>
+      <span class="bar-actions">
+        <span id="pcoll" class="pcoll"></span>
+        <button id="btnSpace" class="icon" title="管理台（全页）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+        <button id="btnPanel" class="link" title="打开侧边栏">面板</button>
+      </span>
+    </header>
 
-  <div class="page">
-    <div id="destRow" class="row-dest">
-      <span class="dest-cap">收藏到</span>
-      <button id="destPick" class="dest-pick" type="button" aria-haspopup="listbox" aria-expanded="false" title="选择收藏到的目录">
-        <span id="destPickText" class="dest-pick-text">TagSpace 收件箱（默认）</span>
-        <span class="dest-caret" aria-hidden="true">▾</span>
-      </button>
+    <div class="page">
+      <div id="destRow" class="row-dest">
+        <span class="dest-cap">收藏到</span>
+        <button id="destPick" class="dest-pick" type="button" aria-haspopup="dialog" title="更改收藏目录">
+          <span id="destPickText" class="dest-pick-text">TagSpace 收件箱（默认）</span>
+          <span class="dest-change" aria-hidden="true">更改</span>
+        </button>
+      </div>
+      <input id="ptitle" class="ptitle" type="text" spellcheck="false" aria-label="书签名称" />
+      <input id="purl" class="purl" type="text" spellcheck="false" aria-label="书签网址" />
     </div>
-    <div id="destPanel" class="dest-panel" hidden>
-      <input id="destSearch" class="dest-search" type="text" placeholder="搜目录，回车选第一个" autocomplete="off" spellcheck="false" />
-      <div id="destList" class="dest-list" role="listbox"></div>
+
+    <div id="tags" class="tags"></div>
+
+    <div class="addrow">
+      <input id="tagInput" type="text" placeholder="用「，」或「空格」分隔，带空格的 Tag 加「“”」。" autocomplete="off" spellcheck="false" />
     </div>
-    <input id="ptitle" class="ptitle" type="text" spellcheck="false" aria-label="书签名称" />
-    <input id="purl" class="purl" type="text" spellcheck="false" aria-label="书签网址" />
+    <div id="tagMenu" class="tag-menu" hidden></div>
+    <div id="tagPreview" class="tag-preview" hidden></div>
+    <footer class="foot">
+      <button id="btnCollect" class="btn ghost" hidden>收藏到这个目录</button>
+    </footer>
   </div>
 
-  <div id="tags" class="tags"></div>
-
-  <div class="addrow">
-    <input id="tagInput" type="text" placeholder="用「，」或「空格」分隔，带空格的 Tag 加「“”」。" autocomplete="off" spellcheck="false" />
-  </div>
-  <div id="tagMenu" class="tag-menu" hidden></div>
-  <div id="tagPreview" class="tag-preview" hidden></div>
-  <footer class="foot">
-    <button id="btnCollect" class="btn ghost" hidden>收藏到这个目录</button>
-  </footer>
+  <section id="destPage" class="dest-page" hidden aria-label="选择收藏目录">
+    <div class="dest-head">
+      <button id="destBack" class="dest-back" type="button" title="返回">←</button>
+      <span class="dest-title">选择收藏目录</span>
+    </div>
+    <input id="destSearch" class="dest-search" type="text" placeholder="搜目录，回车选第一个" autocomplete="off" spellcheck="false" />
+    <div id="destList" class="dest-list" role="listbox"></div>
+  </section>
 
   <div id="toast" class="toast" hidden></div>
   <script type="module" src="popup.js"></script>

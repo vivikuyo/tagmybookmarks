@@ -10,7 +10,9 @@ const btnCollect = $('#btnCollect');
 const toastEl = $('#toast');
 const destPick = $('#destPick');
 const destPickText = $('#destPickText');
-const destPanel = $('#destPanel');
+const destPage = $('#destPage');
+const mainView = $('#mainView');
+const destBack = $('#destBack');
 const destSearch = $('#destSearch');
 const destList = $('#destList');
 const previewEl = $('#tagPreview');
@@ -128,31 +130,6 @@ function renderPreview() {
 
 const PATH_SEP = String.fromCharCode(31); // 与后台一致：内部目录路径分隔符
 
-/**
- * 面板贴在「收藏到」下沿展开（控件已经挪到第一行，下面空得很）。
- * 高度 = min(内容自然高度, 可用空间)：内容少就收着，多了才限高滚动。
- */
-function placeDestPanel() {
-  if (!destPanel || destPanel.hidden) return;
-  const r = destPick.getBoundingClientRect();
-  // 用弹窗上限算，不用 innerHeight：撑高那一帧窗口还没 resize，测出来还是旧值
-  const vh = 590;
-  destPanel.style.maxHeight = 'none';
-  const natural = destPanel.getBoundingClientRect().height;
-  const below = vh - (r.bottom || 0) - 8;
-  const above = (r.top || 0) - 8;
-  const up = above > below;
-  const room = Math.max(120, Math.floor(up ? above : below));
-  destPanel.style.maxHeight = `${Math.min(Math.ceil(natural), room)}px`;
-  if (up) {
-    destPanel.style.top = 'auto';
-    destPanel.style.bottom = `${Math.round(vh - (r.top || 0) + 4)}px`;
-  } else {
-    destPanel.style.bottom = 'auto';
-    destPanel.style.top = `${Math.round((r.bottom || 0) + 4)}px`;
-  }
-}
-
 /** 收起态只留末两级面包屑：320px 宽放不下全路径，尾巴才是你要看的那级 */
 function paintDestPick() {
   if (destFailed) {
@@ -213,7 +190,6 @@ function showDestEmpty(text, retry) {
     e.addEventListener('click', () => loadFolders().then(() => {
       destIdx = 0;
       renderDestList();
-      placeDestPanel();
     }).catch(() => {}));
   }
   destList.append(e);
@@ -274,23 +250,20 @@ function renderDestList() {
 }
 
 function openDest() {
-  if (!destPanel) return;
+  if (!destPage) return;
   destSearch.value = '';
   destIdx = destFailed || !foldersFlat.length ? -1 : 0;
   renderDestList();
-  destPanel.hidden = false;
-  destPick.setAttribute('aria-expanded', 'true');
-  document.body.classList.add('picking'); // 先把弹窗长高，才有地方铺列表
-  placeDestPanel();
+  mainView.hidden = true;   // 第二页：主视图整块藏起来，值都还在 DOM 里
+  destPage.hidden = false;
   destSearch.focus();
   destSearch.select();
 }
 
 function closeDest() {
-  if (!destPanel || destPanel.hidden) return;
-  destPanel.hidden = true;
-  destPick.setAttribute('aria-expanded', 'false');
-  document.body.classList.remove('picking');
+  if (!destPage || destPage.hidden) return;
+  destPage.hidden = true;
+  mainView.hidden = false;
 }
 
 function pickDest(id) {
@@ -557,22 +530,17 @@ purlInput.addEventListener('input', () => { pageDirty = true; });
 btnCollect.addEventListener('click', collectOnly);
 
 if (destPick) {
-  destPick.addEventListener('click', () => {
-    if (destPanel.hidden) openDest();
-    else closeDest();
-  });
+  destPick.addEventListener('click', openDest);
+  if (destBack) destBack.addEventListener('click', closeDest);
   destPick.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       openDest();
     }
   });
-  // 面板内按下不抢焦点：否则搜索框一失焦、列表跟着塌，这一下就点空了
-  destPanel.addEventListener('mousedown', (e) => e.preventDefault());
   destSearch.addEventListener('input', () => {
     destIdx = 0;
     renderDestList();
-    placeDestPanel(); // 结果少了面板跟着缩，别留一片空
   });
   destSearch.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -592,13 +560,8 @@ if (destPick) {
       destPick.focus();
     }
   });
-  document.addEventListener('click', (e) => {
-    if (destPanel.hidden) return;
-    const t = e.target;
-    if (destPanel.contains(t) || destPick.contains(t)) return;
-    closeDest();
-  });
-  window.addEventListener('resize', () => placeDestPanel());
+//
+
 }
 
 
