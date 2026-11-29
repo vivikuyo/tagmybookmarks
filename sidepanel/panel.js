@@ -2046,8 +2046,9 @@ async function bulkAction(act, btn) {
     app.selected.clear();
     await reloadRows();
     const what = folders.length ? `（含 ${folders.length} 个目录）` : '';
+    const extra = r.covered ? `，其中 ${r.covered} 条随目录` : '';
     if (r.purged) toast(`已彻底删除 ${r.purged} 项${what}`);
-    else toast(`已移入回收站 ${r.trashed || 0} 项${what}`);
+    else toast(`已移入回收站 ${r.trashed || 0} 项${what}${extra}`);
   }
 }
 

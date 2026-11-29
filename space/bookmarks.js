@@ -2791,8 +2791,9 @@ function finishDelete(r) {
     st.offset = Math.max(0, st.offset - (r.trashed || 0) - (r.purged || 0));
   }
   refresh().catch((x) => toast(x.message, true));
+  const extra = r && r.covered ? `，其中 ${r.covered} 条随目录` : '';
   if (r && r.purged) toast(`已彻底删除 ${r.purged} 条`);
-  else if (r) toast(`已移入回收站 ${r.trashed || 0} 条（${r.path}）`);
+  else if (r) toast(`已移入回收站 ${r.trashed || 0} 条（${r.path}）${extra}`);
 }
 
 // ---------------------------------------------------------------- 最近操作

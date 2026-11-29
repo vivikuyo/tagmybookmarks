@@ -677,6 +677,25 @@ let gone = false;
 try { await chrome.bookmarks.get(trashBm.id); } catch { gone = true; }
 ok(gone, 'E153 彻底删除后书签真的没了');
 
+// 36b. 删除一个目录时把里面书签一起传进来：子书签不能被彻底删掉
+// （树模式「全选本页」会同时选中目录行和它下面的书签行，真实用户踩过：删 8 条只回来 4 条）
+const cdFolder = await chrome.bookmarks.create({ parentId: '1', title: 'CD 目录' });
+const cdKids = [];
+for (let i = 0; i < 4; i++) cdKids.push(addLeaf(cdFolder.id, 'CD 子 ' + i, 'https://cd' + i + '.example.com/'));
+const cdOthers = [];
+for (let i = 0; i < 3; i++) cdOthers.push(addLeaf('1', 'CD 别的 ' + i, 'https://cdo' + i + '.example.com/'));
+const cdDel = await call({ type: 'delete', ids: [cdFolder.id, ...cdKids.map((k) => k.id), ...cdOthers.map((k) => k.id)] });
+eq(cdDel.purged, 0, 'E152a 目录的子书签不会被当回收站旧条目彻底删除');
+eq(cdDel.covered, 4, 'E152b 落在目录里的子书签按「随目录带走」计数');
+eq(cdDel.trashed, 4, 'E152c 实际只搬 1 个目录 + 3 条散书签');
+const cdUl = await call({ type: 'undo:list' });
+const cdTop = cdUl.items[cdUl.items.length - 1];
+const cdUn = await call({ type: 'undo:apply', index: cdTop.index });
+eq(cdUn.restored, 4, 'E152d 撤销把这批全部放回');
+eq(cdUn.missing, 0, 'E152e 撤销时没有找不回的条目');
+const cdBack = await chrome.bookmarks.getChildren(cdFolder.id);
+eq(cdBack.length, 4, 'E152f 目录还原后里面 4 条子书签都在');
+
 // 37. 移动进撤销栈，撤销后回到原目录
 const mvBm = addLeaf('1', '移动撤销测试 [#回收站测试]', 'https://moveundo.example.com/');
 const mvFolder = await chrome.bookmarks.create({ parentId: '1', title: '移动撤销目标' });

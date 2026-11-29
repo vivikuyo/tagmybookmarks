@@ -1669,9 +1669,32 @@ async function handle(msg) {
     if (!trash) return { needTrash: true }; // 前端据此弹出回收站设置
     const undoEntries = [];
     const origins = {};
-    let trashed = 0, purged = 0, failed = 0;
+    let trashed = 0, purged = 0, failed = 0, covered = 0;
+    // 只认最上层：ids 里若既有目录又有它里面的书签（树模式「全选本页」就是这样），
+    // 目录一进回收站子项会跟着进去，再把子项当成"回收站里的旧条目"彻底删掉就丢了。
+    const want = [];
+    const seenIds = new Set();
     for (const raw of msg.ids || []) {
       const id = String(raw);
+      if (seenIds.has(id)) continue;
+      seenIds.add(id);
+      want.push(id);
+    }
+    const tops = [];
+    for (const id of want) {
+      const self = await getNode(id);
+      let p = self ? self.parentId : null;
+      let inside = false;
+      while (p && p !== '0') {
+        if (seenIds.has(p)) { inside = true; break; }
+        const pn = await getNode(p);
+        if (!pn) break;
+        p = pn.parentId;
+      }
+      if (inside) covered++;
+      else tops.push(id);
+    }
+    for (const id of tops) {
       if (id === trash.id) {
         failed++;
         continue; // 回收站本身不能删
@@ -1698,9 +1721,12 @@ async function handle(msg) {
       }
     }
     if (Object.keys(origins).length) await saveTrashOrigins(origins);
-    if (undoEntries.length) await pushUndo(`删除 ${undoEntries.length} 条 → 回收站`, undoEntries, 'move');
+    const label = covered
+      ? `删除 ${undoEntries.length} 项（另 ${covered} 项随目录）→ 回收站`
+      : `删除 ${undoEntries.length} 条 → 回收站`;
+    if (undoEntries.length) await pushUndo(label, undoEntries, 'move');
     await rebuild();
-    return { ok: true, trashed, purged, failed, path: trash.path };
+    return { ok: true, trashed, purged, failed, covered, path: trash.path };
   }
 
   if (type === 'trash:status') {
