@@ -1,6 +1,6 @@
 # Edge 加载项商店 · 提交材料
 
-配套包：`TagMyBookmarks-1.0.9.zip`（仓库 `dist/` 下，已被 gitignore）
+配套包：`TagMyBookmarks-1.0.10.zip`（仓库 `dist/` 下，已被 gitignore）
 商店图片：`store/assets/`（logo-300.png / promo-440x280.png / promo-1400x560.png）
 隐私政策：`PRIVACY.md`（仓库根目录）
 
@@ -27,7 +27,7 @@
 包里现在带 `_locales/en` 与 `_locales/zh_CN`，`default_locale` 为 `en`。Edge 只认包里声明的语言，所以：
 
 - 包里没有 `_locales` 时，后台只能识别出 English (United States)，`Add a language` 下拉是灰的，加不了中文——没有 locale 时只能上英文商店页。
-- 1.0.9 传上去之后，语言表里会出现 **English (United States)** 和 **中文（中国）** 两份，各自独立填详情。
+- 1.0.10 传上去之后，语言表里会出现 **English (United States)** 和 **中文（中国）** 两份，各自独立填详情。
 - 中文那份：详细描述用第 2 节的中文，徽标、小磁贴、大磁贴、截图都可以用「Duplicate … for all languages」一键复制，不用重传。
 - 短说明不用手填，两份各取自己语言的 `appDesc`。
 
@@ -151,7 +151,7 @@ Bookmarks are easy to save and hard to find. A folder gives each bookmark exactl
 
 ## 6. 提交前自查
 
-- [ ] `manifest.json` 版本 1.0.9，与压缩包一致
+- [ ] `manifest.json` 版本 1.0.10，与压缩包一致
 - [ ] 压缩包根目录直接是 `manifest.json`，不是外面再套一层文件夹
 - [ ] 图标 16/32/48/128 齐全，`action.default_icon` 有 16/32
 - [ ] 无远程代码、无内联脚本（CSP 兼容 MV3）
