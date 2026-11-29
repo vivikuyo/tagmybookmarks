@@ -120,7 +120,9 @@ Bookmarks are easy to save and hard to find. A folder gives each bookmark exactl
 | 扩展徽标 | `store/assets/logo-300.png`（300×300，1:1） |
 | 小型促销磁贴 | `store/assets/promo-440x280.png`（440×280，可选） |
 | 大型促销磁贴 | `store/assets/promo-1400x560.png`（1400×560，可选） |
-| 屏幕截图 | 需自备，**只能** 640×480 或 1280×800（16:10 或 4:3），最多 6 张（可选，但强烈建议放 2–3 张） |
+| 屏幕截图 | `store/assets/screenshots/` 下 3 张，均 1280×800（规格只能是 640×480 或 1280×800，最多 6 张）：`shot-1-sidebar.png` 侧边栏标签查询 → `shot-2-overview.png` 管理台概览与健康检查 → `shot-3-dual.png` 管理台书签双窗（按这个顺序上传） |
+
+截图说明：三张都是从真实界面原尺寸裁切后合成，没有 AI 重绘；裁掉了书签列表里的网址，只剩标签云、目录名与计数，不暴露个人书签内容。
 
 **搜索词（最多 7 个，每个 ≤ 30 字符，合计 ≤ 21 个字）**
 
@@ -147,7 +149,7 @@ Bookmarks are easy to save and hard to find. A folder gives each bookmark exactl
 - [ ] 隐私政策 URL 可公开访问
 - [ ] 描述 ≥ 250 字符（中英文各自满足）
 - [ ] 徽标 300×300、促销磁贴 440×280 与 1400×560
-- [ ] 截图（可选）640×480 或 1280×800，**不是 1280×720**
+- [x] 截图 3 张已就位，均 1280×800（**不是 1280×720**）
 - [ ] 市场：默认“所有市场”；如需只上部分市场再改
 
 ---
