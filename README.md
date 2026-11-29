@@ -2,7 +2,7 @@
 
 给书签打标签，查询时按标签组合筛选，不必依赖书签存放在哪里。
 
-作者 vivikuyo。当前版本 1.0.5。安装包在 [Releases](https://github.com/vivikuyo/tagmybookmarks/releases) 页面下载。
+作者 vivikuyo。当前版本 1.0.6。安装包在 [Releases](https://github.com/vivikuyo/tagmybookmarks/releases) 页面下载。
 
 ## 一、解决的问题
 
@@ -16,7 +16,7 @@
 
 ## 二、安装
 
-1. 从 Releases 页面下载 `TagMyBookmarks-1.0.5.zip`，解压，得到一个包含 `manifest.json` 的文件夹。
+1. 从 Releases 页面下载 `TagMyBookmarks-1.0.6.zip`，解压，得到一个包含 `manifest.json` 的文件夹。
 2. 打开 `chrome://extensions`。
 3. 在右上角开启「开发者模式」。
 4. 点击「加载已解压的扩展程序」，选择该文件夹。
@@ -24,7 +24,11 @@
 
 首次加载会自动创建以下内容：`其他书签` 下的 `TagSpace` 文件夹（存放配置文件书签）、`TagSpace 收件箱`（用于给尚未收藏的页面打标签），以及本机索引。此后的查询不需要重新扫描全部书签。
 
-支持 Chrome、Edge、Vivaldi 等 Chromium 内核浏览器。Vivaldi 未提供侧边栏接口，侧边栏会以独立小窗口的形式打开。
+支持 Chrome、Edge、Vivaldi 等 Chromium 内核浏览器。
+
+Edge 用户在 `edge://extensions` 里做同样的操作；上架审核通过后可改为从 Edge 加载项商店直接安装。快捷键若与浏览器内置冲突，在 `edge://extensions/shortcuts` 里自行改绑。
+
+Vivaldi 未提供侧边栏接口，侧边栏会以独立小窗口的形式打开。
 
 ## 三、第一次使用
 
