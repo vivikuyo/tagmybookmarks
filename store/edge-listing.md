@@ -1,6 +1,6 @@
 # Edge 加载项商店 · 提交材料
 
-配套包：`TagMyBookmarks-1.0.6.zip`（仓库 `dist/` 下，已被 gitignore）
+配套包：`TagMyBookmarks-1.0.7.zip`（仓库 `dist/` 下，已被 gitignore）
 商店图片：`store/assets/`（logo-300.png / promo-440x280.png / promo-1400x560.png）
 隐私政策：`PRIVACY.md`（仓库根目录）
 
@@ -13,7 +13,7 @@
 | 字段 | 内容 |
 | --- | --- |
 | 扩展名称（取自 manifest，只读） | TagMyBookmarks |
-| 简短说明（取自 manifest `description`） | 书签标签化管理：布尔标签查询、相关标签收窄、标签写在标题里，随 Chrome 同步。 |
+| 简短说明（取自 manifest `description`） | 书签标签化管理：布尔标签查询、相关标签收窄，标签写在标题里，随浏览器同步。 |
 | 类别 | 生产力 / Productivity（次选：开发者工具不合适，不要选） |
 | 网站 | https://github.com/vivikuyo/tagmybookmarks |
 | 支持联系方式 | https://github.com/vivikuyo/tagmybookmarks/issues |
@@ -120,7 +120,7 @@ Bookmarks are easy to save and hard to find. A folder gives each bookmark exactl
 | 扩展徽标 | `store/assets/logo-300.png`（300×300，1:1） |
 | 小型促销磁贴 | `store/assets/promo-440x280.png`（440×280，可选） |
 | 大型促销磁贴 | `store/assets/promo-1400x560.png`（1400×560，可选） |
-| 屏幕截图 | 需自备，**只能** 640×480 或 1280×800，最多 6 张（可选，但强烈建议放 2–3 张） |
+| 屏幕截图 | 需自备，**只能** 640×480 或 1280×800（16:10 或 4:3），最多 6 张（可选，但强烈建议放 2–3 张） |
 
 **搜索词（最多 7 个，每个 ≤ 30 字符，合计 ≤ 21 个字）**
 
@@ -140,14 +140,14 @@ Bookmarks are easy to save and hard to find. A folder gives each bookmark exactl
 
 ## 6. 提交前自查
 
-- [ ] `manifest.json` 版本 1.0.6，与压缩包一致
+- [ ] `manifest.json` 版本 1.0.7，与压缩包一致
 - [ ] 压缩包根目录直接是 `manifest.json`，不是外面再套一层文件夹
 - [ ] 图标 16/32/48/128 齐全，`action.default_icon` 有 16/32
 - [ ] 无远程代码、无内联脚本（CSP 兼容 MV3）
 - [ ] 隐私政策 URL 可公开访问
 - [ ] 描述 ≥ 250 字符（中英文各自满足）
 - [ ] 徽标 300×300、促销磁贴 440×280 与 1400×560
-- [ ] 截图（可选）640×480 或 1280×800
+- [ ] 截图（可选）640×480 或 1280×800，**不是 1280×720**
 - [ ] 市场：默认“所有市场”；如需只上部分市场再改
 
 ---
@@ -159,3 +159,26 @@ Bookmarks are easy to save and hard to find. A folder gives each bookmark exactl
 - Manifest V3 是 Edge 当前唯一可用的清单版本，本包已是 MV3。
 - 快捷键 `Ctrl+Shift+E` 在 Edge 可能与内置功能冲突：若被占用，Edge 会忽略该建议键，用户仍可在 `edge://extensions/shortcuts` 自行绑定，不影响功能。
 - 侧边栏在 Edge 的位置与 Chrome 不同（右侧栏），面板宽度会随窗口变化，已有媒体查询适配。
+
+---
+
+## 8. 账号与注册（来自你另一条对话的结论，已核对）
+
+- Edge 加载项计划**免费**，大陆个人开发者可直接注册，不用外币卡、不用缴纳费用。
+- 注册入口：https://partner.microsoft.com/ ，用微软账号（outlook / live / hotmail）登录，选 **国家/地区 = 中国**、账户类型 = **个人**。
+- **账户国家一旦注册完成不可修改**，这是唯一填错就麻烦的字段，填国内真实地址。
+- 免费开源、无内购，不需要税务与收款资料。
+- 分发市场在「可用性」页单独设，默认「所有市场」即可（与账户国家是两件事，别混）。
+
+## 9. 关于你上一条对话里那几张素材
+
+已在 `~/Downloads/Edge扩展上架.png`（2048×1152，16:9）看到其中一张：左边是**AI 重绘**的界面，右边是「标签云 / 分组管理 / 快速搜索 / 本地数据 / 隐私保护」的彩色胶囊和一句主标题。
+
+结论：
+
+- **不要当“功能截图”提交。** 那张图里的界面文字是 AI 重绘出来的糊字，不是真实渲染；统计数字（1337、1241 之类）也是编的。审核员如果把截图和真实扩展对照，或者用户装上发现界面不一样，都是明确的风险点。功能截图要求反映真实功能。
+- **可以当“大型促销磁贴”的素材来源，但要重做。** 尺寸必须是 1400×560，目前是 2048×1152（16:9），比例不对；而且里面仍然嵌了一块糊字界面。促销图里放界面缩略图是可以的，但建议换成你真实截的图缩进去，而不是重绘。
+- 之前生成的另外三张（`edge_store_screenshot_01/02`、`edge_store_promo_01`）同理，先别直接传。
+- 我在 `store/assets/` 里给的两张磁贴（440×280、1400×560）是纯图形 + 文字，没有嵌假界面，可以直接用，不会踩这个坑。
+
+**真实截图怎么出**：先在 Edge 里装好扩展，打开侧边栏、弹窗、管理台，用系统截图（`Cmd+Shift+4` 选区）各拍一张，别裁成 16:9，按 16:10 左右留白，我帮你统一成 1280×800。
