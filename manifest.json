@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "TagMyBookmarks",
-  "version": "1.0.7",
-  "description": "书签标签化管理：布尔标签查询、相关标签收窄，标签写在标题里，随浏览器同步。",
+  "default_locale": "en",
+  "name": "__MSG_appName__",
+  "version": "1.0.8",
+  "description": "__MSG_appDesc__",
   "homepage_url": "https://github.com/vivikuyo/tagmybookmarks",
   "permissions": ["bookmarks", "storage", "sidePanel", "activeTab", "tabs", "contextMenus"],
   "background": {

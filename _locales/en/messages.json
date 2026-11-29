@@ -1,0 +1,10 @@
+{
+  "appName": {
+    "message": "TagMyBookmarks",
+    "description": "扩展名称，各语言保持一致"
+  },
+  "appDesc": {
+    "message": "Tag-based bookmark manager: boolean tag queries, related-tag narrowing. Tags live in the bookmark title and sync with the browser.",
+    "description": "商店卡片短说明，上限 132 字符"
+  }
+}

@@ -1154,7 +1154,11 @@ for (const f of ['space/space.js', 'space/tags.js', 'space/overview.js', 'sidepa
   const mf = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url), 'utf8'));
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   const cfg = readFileSync(new URL('../lib/config.js', import.meta.url), 'utf8');
-  ok(mf.name === 'TagMyBookmarks' && mf.action.default_title === 'TagMyBookmarks', 'T120a 扩展显示名与按钮标题');
+  ok(mf.name === '__MSG_appName__' && mf.action.default_title === 'TagMyBookmarks', 'T120a 扩展显示名走 i18n，按钮标题仍为品牌名');
+  const locs = ['en', 'zh_CN'].map((l) => JSON.parse(readFileSync(new URL(`../_locales/${l}/messages.json`, import.meta.url), 'utf8')));
+  ok(mf.default_locale === 'en' && locs.every((m) => m.appName.message === 'TagMyBookmarks'), 'T120e 默认语言 en，两套 _locales 的 appName 都是品牌名');
+  ok(locs.every((m) => m.appDesc.message.length <= 132), 'T120f 各语言短说明都不超过 132 字符（商店卡片上限）');
+  ok(locs[0].appDesc.message !== locs[1].appDesc.message && /^[\x20-\x7E]+$/.test(locs[0].appDesc.message), 'T120g 英文短说明为英文，且与中文不同');
   ok(pkg.author === 'vivikuyo', 'T120b package.json 作者 vivikuyo');
   ok(cfg.includes("CONFIG_DIR_NAME = 'TagSpace'") && cfg.includes("CONFIG_FILE_PREFIX = 'TagSpace 配置·'"), 'T120c 磁盘标识仍为 TagSpace（旧配置/同步数据不受影响）');
   const panel = readFileSync(new URL('../sidepanel/panel.html', import.meta.url), 'utf8');

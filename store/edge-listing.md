@@ -1,6 +1,6 @@
 # Edge 加载项商店 · 提交材料
 
-配套包：`TagMyBookmarks-1.0.7.zip`（仓库 `dist/` 下，已被 gitignore）
+配套包：`TagMyBookmarks-1.0.8.zip`（仓库 `dist/` 下，已被 gitignore）
 商店图片：`store/assets/`（logo-300.png / promo-440x280.png / promo-1400x560.png）
 隐私政策：`PRIVACY.md`（仓库根目录）
 
@@ -13,14 +13,23 @@
 | 字段 | 内容 |
 | --- | --- |
 | 扩展名称（取自 manifest，只读） | TagMyBookmarks |
-| 简短说明（取自 manifest `description`） | 书签标签化管理：布尔标签查询、相关标签收窄，标签写在标题里，随浏览器同步。 |
+| 简短说明（取自 manifest `description`） | 中文：书签标签化管理：布尔标签查询、相关标签收窄，标签写在标题里，随浏览器同步。<br>英文：Tag-based bookmark manager: boolean tag queries, related-tag narrowing. Tags live in the bookmark title and sync with the browser. |
 | 类别 | 生产力 / Productivity（次选：开发者工具不合适，不要选） |
 | 网站 | https://github.com/vivikuyo/tagmybookmarks |
 | 支持联系方式 | https://github.com/vivikuyo/tagmybookmarks/issues |
 | 隐私政策 URL | https://github.com/vivikuyo/tagmybookmarks/blob/main/PRIVACY.md |
 | 成人内容 | 否 |
 
-> 简短说明来自 manifest，改了要重新打包再传。提交前如需改文案，改 `manifest.json` 的 `description`。
+> 简短说明来自 manifest，改了要重新打包再传。提交前如需改文案，改 `_locales/<语言>/messages.json` 的 `appDesc`（上限 132 字符），manifest 里只留 `__MSG_appDesc__` 占位。
+
+**语言（i18n，1.0.8 起）**
+
+包里现在带 `_locales/en` 与 `_locales/zh_CN`，`default_locale` 为 `en`。Edge 只认包里声明的语言，所以：
+
+- 包里没有 `_locales` 时，后台只能识别出 English (United States)，`Add a language` 下拉是灰的，加不了中文——这是 1.0.7 那次只有英文商店页的原因。
+- 1.0.8 传上去之后，语言表里会出现 **English (United States)** 和 **中文（中国）** 两份，各自独立填详情。
+- 中文那份：详细描述用第 2 节的中文，徽标、小磁贴、大磁贴、截图都可以用「Duplicate … for all languages」一键复制，不用重传。
+- 短说明不用手填，两份各取自己语言的 `appDesc`。
 
 ---
 
@@ -142,7 +151,7 @@ Bookmarks are easy to save and hard to find. A folder gives each bookmark exactl
 
 ## 6. 提交前自查
 
-- [ ] `manifest.json` 版本 1.0.7，与压缩包一致
+- [ ] `manifest.json` 版本 1.0.8，与压缩包一致
 - [ ] 压缩包根目录直接是 `manifest.json`，不是外面再套一层文件夹
 - [ ] 图标 16/32/48/128 齐全，`action.default_icon` 有 16/32
 - [ ] 无远程代码、无内联脚本（CSP 兼容 MV3）
