@@ -878,8 +878,11 @@ function buildFolderIndex() {
 }
 
 /**
- * 显示层：Chrome 的书签树是 (未命名根) → [书签栏, 其他书签] → 真正的文件夹。
- * 这里把根节点和这两个容器层"透明化"，直接从它们的孩子开始铺，路径也从这里起算。
+ * 显示层：Chrome 的书签树是 (未命名根) → [书签栏, 其他书签] → 真正的文件夹，
+ * 而后台 folders:list 已经把那个无名根提平了，返回的顶层就是「书签栏 / 其他书签」
+ * 这一层容器。所以这里只透明化一层，从它们的孩子（真正的顶层目录）开始铺。
+ * 曾经这里又剥了一层，把顶层目录本身当成容器吃掉：顶层目录整个不显示、
+ * 它们的下级被提到 depth 0 平铺、路径前缀丢失、直属书签全掉到列表末尾。
  * 容器自己的直属书签收集到 looseRows，放在所有顶层文件夹之后渲染。
  */
 function buildDisplayTree() {
@@ -898,15 +901,19 @@ function buildDisplayTree() {
   app.transparentIds = new Set();
   app.displayNodes = [];
   app.foldIds = [];
-  for (const root of app.foldersTree || []) {
-    for (const cont of root.children || []) {
-      const cid = String(cont.id);
-      app.transparentIds.add(cid);
-      for (const child of cont.children || []) {
-        const node = cloneNode(child, 0, '');
-        app.displayNodes.push(node);
-        collectIds(node);
-      }
+  // 顶层就是容器层；万一后台又带回无名根，先下沉一层再取容器，别多剥
+  const containers = [];
+  for (const n of app.foldersTree || []) {
+    if (n.title) containers.push(n);
+    else containers.push(...(n.children || []));
+  }
+  for (const cont of containers) {
+    const cid = String(cont.id);
+    app.transparentIds.add(cid);
+    for (const child of cont.children || []) {
+      const node = cloneNode(child, 0, '');
+      app.displayNodes.push(node);
+      collectIds(node);
     }
   }
   function collectIds(node) {
@@ -1171,10 +1178,20 @@ function renderFolderNode(node) {
   if (isGroupCollapsed(id)) return;
   for (const child of node.children || []) renderFolderNode(child); // 文件夹在前
   const rows = (app.rowsByParent && app.rowsByParent.get(id)) || [];
-  for (const row of rows) listEl.append(renderRow(row));            // 书签在后
+  for (const row of rows) {
+    const li = renderRow(row);
+    li.style.paddingLeft = indentPx(node.depth + 1); // 书签挂在自己目录的下一层
+    listEl.append(li);
+  }
 }
 
-/** 组头文字：下级文件夹带上级路径，用反斜杠分隔（xx\xx\xx） */
+/** 目录模式的层级缩进：每层 12px，最多缩 4 层；更深的层级靠 tooltip 里的全路径分辨 */
+function indentPx(depth) {
+  const d = Math.min(Math.max(Number(depth) || 0, 0), 4);
+  return `${6 + d * 12}px`;
+}
+
+/** 全路径（xx\xx\xx）：给 tooltip 和 toast 用，行上只显示自己那一级的名字 */
 function folderLabel(node) {
   const p = node.path ? String(node.path).split(PATH_SEP).join('\\') : node.title || '';
   return p || node.title || '（未命名）';
@@ -1197,7 +1214,7 @@ function renderFolderHead(node) {
     + (branchKeys(id).some((k) => app.selected.has(k)) ? ' on' : '')
     + (node.depth === 0 ? ' grp-top' : '');
   head.dataset.folder = id;
-  head.style.paddingLeft = '6px'; // 不做层级缩进，层级由路径标签体现
+  head.style.paddingLeft = indentPx(node.depth); // 层级用缩进体现，全路径放 tooltip
   head.title = `${folderLabel(node)} · ${node.total ?? 0} 条（右键可添加当前页或重命名）`;
 
   // 文件夹勾选框：勾上 = 这一枝（目录自己 + 各级子目录 + 里面所有书签）全选中，取消 = 全取消
@@ -1233,7 +1250,7 @@ function renderFolderHead(node) {
 
   const name = document.createElement('span');
   name.className = 'grp-name';
-  name.textContent = folderLabel(node);
+  name.textContent = node.title || '（未命名）';
 
   const n = document.createElement('span');
   n.className = 'grp-n';

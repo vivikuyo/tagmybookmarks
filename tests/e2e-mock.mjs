@@ -593,6 +593,13 @@ const walkF = (nodes) => {
 const fNode = walkF(fList.tree || []);
 ok(fNode && fNode.count === 2 && fNode.total === 2, 'E128 目录节点带直属/子树计数');
 ok(!(fList.tree || []).some((n) => n.title === 'TagSpace'), 'E129 配置文件夹不出现在目录下拉');
+// 侧边栏显示层直接拿这份 tree 的顶层当「书签栏 / 其他书签」容器层，
+// 所以无名根必须已经在后台提平，真正的顶层目录必须是容器的孩子。
+const sbTree = (await call({ type: 'folders:list', sidebar: true })).tree || [];
+ok(sbTree.length > 0 && sbTree.every((n) => !!n.title), 'E129a 侧边栏目录树顶层没有无名根（已在后台提平）');
+ok(sbTree.some((n) => (n.children || []).some((c) => c.id === bmFolder.id)),
+  'E129b 真正的顶层目录是容器层的孩子，不是容器的孙子（侧边栏只剥一层）');
+
 
 // 32. 新建书签（bookmark:create）：指定目录 + 同时打标签
 const newBm = await call({

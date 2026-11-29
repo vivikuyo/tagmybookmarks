@@ -1710,8 +1710,8 @@ ok(cssSrc.includes('.tagchip .chip-name') && cssSrc.includes('max-width: 220px')
   ok(pn.includes('app.autoOpen = anyOpen ? new Set() : new Set(ids);'), 'T149b2 查询期间只改临时展开集合，不动手动记忆');
   ok(pn.includes('function applyFoldBtn()') && pn.includes("const label = anyOpen ? '折叠全部' : '展开全部';") && pn.includes('btn.title = label;'), 'T149c 折叠按钮改成图标后，状态写在 tooltip/aria 里');
   ok(pn.includes('function folderLabel(node)') && pn.includes('String(node.path).split(PATH_SEP).join('), 'T149d 组头带完整路径（上级\\上级\\自己）');
-  ok(pn.includes("name.textContent = folderLabel(node);"), 'T149e 组头显示路径标签而不是只有末段名');
-  ok(pn.includes('for (const child of node.children || []) renderFolderNode(child);') && pn.includes('for (const row of rows) listEl.append(renderRow(row));'), 'T149f 文件夹在前、书签在后');
+  ok(pn.includes("name.textContent = node.title || '（未命名）';") && pn.includes('head.title = `${folderLabel(node)}'), 'T149e 组头行上只显示本级名，全路径放 tooltip');
+  ok(pn.includes('for (const child of node.children || []) renderFolderNode(child);') && pn.includes('for (const row of rows) {') && pn.includes('listEl.append(li);'), 'T149f 文件夹在前、书签在后');
   ok(pn.includes('li.draggable = true;') && pn.includes("li.addEventListener('dragstart'") && pn.includes('app.dragKey = item.key;'), 'T149g 书签行可拖');
   ok(pn.includes("head.addEventListener('drop', async (e) => {") && pn.includes('await moveDragged({ parentId: id });'), 'T149h 拖到文件夹组头 = 移进该文件夹');
   ok(pn.includes('index: childFolderCount(pid) + Math.max(pos, 0)'), 'T149i 拖到某条书签上 = 插到它前面（index 扣掉子文件夹数）');
@@ -1731,8 +1731,13 @@ ok(cssSrc.includes('.tagchip .chip-name') && cssSrc.includes('max-width: 220px')
   ok(pn.includes("const path = n.title ? (parentPath ? `${parentPath}${PATH_SEP}${n.title}` : n.title) : parentPath;"), 'T150d 路径也从容器孩子起算（不再带书签栏前缀）');
   ok(pn.includes('app.looseRows = loose;') && pn.includes('if (app.transparentIds.has(pid) || !app.folderById.has(pid) || !seen.has(pid)) loose.push(row);'), 'T150e 容器直属书签收进 looseRows，不会凭空消失');
   ok(pn.includes('for (const node of app.displayNodes || []) renderFolderNode(node);') && pn.includes('for (const row of app.looseRows || []) listEl.append(renderRow(row));'), 'T150f 渲染顺序：显示层文件夹 → 容器直属书签');
-  ok(pn.includes("head.style.paddingLeft = '6px';"), 'T150g 组头固定 6px，不做层级缩进');
+  ok(pn.includes('head.style.paddingLeft = indentPx(node.depth);') && pn.includes('li.style.paddingLeft = indentPx(node.depth + 1);') && pn.includes('function indentPx(depth)'), 'T150g 组头与书签行都按 depth 缩进，书签再多一层');
   ok(pn.includes('app.foldIds = [];') && pn.includes('const ids = app.foldIds || [];') && pn.includes('const ids = app.foldIds;'), 'T150h 折叠全部的 id 只取显示层里的文件夹');
+  ok(pn.includes('const containers = [];') && pn.includes('if (n.title) containers.push(n);')
+    && pn.includes('else containers.push(...(n.children || []));'),
+  'T150i 只透明化「书签栏 / 其他书签」这一层容器（无名根兼容下沉）');
+  ok(!pn.includes('for (const root of app.foldersTree || []) {'),
+  'T150j 不再连剥两层：曾把顶层目录当容器吃掉，导致下级目录平铺、顶层目录消失');
 }
 
 

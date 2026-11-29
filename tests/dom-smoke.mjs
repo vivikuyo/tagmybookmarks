@@ -366,16 +366,16 @@ const rows = [
   { id: '101', key: 'k1', url: 'https://a.example/1', title: '书签A #x', tags: ['x'], parentId: '2', seq: 1 },
   { id: '102', key: 'k2', url: 'https://b.example/2', title: '书签B', tags: [], parentId: '3', seq: 2 },
 ];
-// 结构对齐后台的 folders:list：根 → 容器（不显示）→ 真正的目录节点
-const tree = [{
-  id: '1', title: '书签栏', children: [
-    {
-      id: '4', title: '容器', children: [
-        { id: '2', title: 'F', children: [{ id: '3', title: 'G', children: [] }] },
-      ],
-    },
-  ],
-}];
+// 结构对齐后台的 folders:list：无名根已被后台提平，顶层就是「书签栏」这层容器，
+// 它的孩子 F 就是真正的顶层目录（曾经这里多造了一层「容器」，把双重提平的 bug 掩盖了）
+const tree = [
+  {
+    id: '1', title: '书签栏', children: [
+      { id: '2', title: 'F', children: [{ id: '3', title: 'G', children: [] }] },
+    ],
+  },
+  { id: '5', title: '其他书签', children: [] },
+];
 
 if (api) {
   const app = api.app;
@@ -417,6 +417,18 @@ if (api) {
     api.renderList();
     ok(api.listEl.querySelectorAll('li.row').length === 2, '目录模式渲染出 2 条书签行');
     ok(api.listEl.querySelectorAll('.grp').length === 2, '两个目录组头（F 与其子目录 G）都渲染出来');
+    const heads = api.listEl.querySelectorAll('.grp');
+    ok(heads[0].querySelector('.grp-name').textContent === 'F'
+      && heads[1].querySelector('.grp-name').textContent === 'G',
+      '顶层目录 F 没被当成容器吃掉，子目录 G 也没被提到顶层');
+    ok(heads[0].classList.contains('grp-top') && !heads[1].classList.contains('grp-top'),
+      '只有真正的顶层目录 F 带 grp-top');
+    ok(heads[0].style.paddingLeft === '6px' && heads[1].style.paddingLeft === '18px',
+      '子目录组头比上级多缩进一层：' + heads[0].style.paddingLeft + ' / ' + heads[1].style.paddingLeft);
+    ok(heads[1].title.startsWith('F\\G'), '组头 tooltip 仍给出全路径：' + heads[1].title);
+    const rowPads = api.listEl.querySelectorAll('li.row').map((li) => li.style.paddingLeft);
+    ok(rowPads[0] === '30px' && rowPads[1] === '18px',
+      '书签行挂在自己目录的下一层（G 的书签在前、F 的在后）：' + rowPads.join(' / '));
   } catch (e) {
     fail.push('renderList 抛异常：' + e.message);
   }
