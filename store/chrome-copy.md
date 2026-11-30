@@ -244,8 +244,10 @@ Registers two keyboard shortcuts: one opens the side panel, the other opens the 
 
 
 ```
-https://github.com/vivikuyo/tagmybookmarks/blob/main/PRIVACY.md
+https://vivikuyo.github.io/tagmybookmarks/privacy.html
 ```
+
+说明：GitHub 的 `blob` 页面会被商店的链接校验判为无法访问，已改由 GitHub Pages 发布静态页。该页源文件为 `docs/privacy.html`，内容与仓库根的 `PRIVACY.md` 一致，中英双语。
 
 
 
@@ -309,7 +311,7 @@ Two fixes. When a folder and the bookmarks inside it are selected in the same de
 | 宣传视频 | 留空 | 只接受 YouTube 链接，无视频则不填 |
 | 官方网址 | 留空 | 只对已在 Google Search Console 验证所有权的站点开放，未验证时下拉为空 |
 | 首页网址 | `https://github.com/vivikuyo/tagmybookmarks` | 上限 2048 字符，须为可公开访问的网址 |
-| 支持信息页面网址 | `https://github.com/vivikuyo/tagmybookmarks/issues` | 必须是网页地址，不能填邮箱 |
+| 支持信息页面网址 | `https://vivikuyo.github.io/tagmybookmarks/` | 必须是网页地址，不能填邮箱；该页含 issues 入口与隐私政策链接 |
 | 成人内容 | 否（保持关闭） | 关掉才允许在所有地区分发 |
 
 ### 14.2 隐私规范页（Privacy practices）
