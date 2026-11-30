@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy — TagMyBookmarks</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0 auto; padding: 40px 20px 80px; max-width: 720px;
+    font: 16px/1.75 -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #1a1a1a; background: #fff;
+  }
+  h1 { font-size: 24px; margin: 0 0 8px; }
+  h2 { font-size: 17px; margin: 32px 0 8px; }
+  p, li { margin: 8px 0; }
+  .meta { color: #666; font-size: 14px; margin: 0 0 24px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 15px; }
+  th, td { border: 1px solid #ddd; padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f6f6f6; font-weight: 600; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; background: #f2f2f2; padding: 1px 4px; border-radius: 3px; }
+  hr { border: 0; border-top: 1px solid #e5e5e5; margin: 40px 0; }
+  a { color: #0b5fff; }
+  @media (prefers-color-scheme: dark) {
+    body { color: #e8e8e8; background: #1b1b1b; }
+    .meta { color: #9a9a9a; }
+    th, td { border-color: #3a3a3a; }
+    th { background: #262626; }
+    code { background: #2c2c2c; }
+    hr { border-top-color: #333; }
+    a { color: #6ea8ff; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Privacy Policy</h1>
+<p class="meta">TagMyBookmarks — last updated 29 November 2026</p>
+
+<p>TagMyBookmarks reads and writes your browser bookmarks locally and stores tags as a suffix in bookmark titles. <strong>It does not collect, transmit, sell, or share any data.</strong> There is no server, no analytics, and no user account.</p>
+
+<h2>What the extension accesses</h2>
+<table>
+  <tr><th>Data</th><th>Purpose</th></tr>
+  <tr>
+    <td>Bookmarks: titles, URLs, folders, and add / move / delete events</td>
+    <td>The entire function of the extension is tagging bookmarks, searching by tag, and organising by folder. This data is read only on your own machine.</td>
+  </tr>
+  <tr>
+    <td>The current tab's title and URL</td>
+    <td>Used to show, in the toolbar popup, which page is open and whether it is already saved, and to save that page as a bookmark. Read only when you click the extension button or press its keyboard shortcut.</td>
+  </tr>
+  <tr>
+    <td>The extension's own settings</td>
+    <td>Default save folder, privacy group, trash location and similar settings, stored in <code>chrome.storage.local</code> on your machine only.</td>
+  </tr>
+</table>
+
+<h2>Where data goes</h2>
+<ul>
+  <li>All data remains in your browser and on your machine. The extension contains no code that sends bookmarks, URLs, or browsing history anywhere.</li>
+  <li>The extension contains no remotely hosted code, script, or stylesheet.</li>
+  <li>No cookies, no analytics, no A/B testing, no third-party SDKs.</li>
+  <li>Browser-level bookmark sync, if you have enabled it in Chrome or Edge, is operated by the browser vendor under its own policy. The extension only writes titles into bookmarks.</li>
+</ul>
+
+<h2>Permissions and their use</h2>
+<table>
+  <tr><th>Permission</th><th>Use</th></tr>
+  <tr><td><code>bookmarks</code></td><td>Read the bookmark tree, edit bookmark titles (tags are written at the end of the title), and add, move, or delete bookmarks.</td></tr>
+  <tr><td><code>storage</code></td><td>Keep the extension's settings and undo history locally.</td></tr>
+  <tr><td><code>sidePanel</code></td><td>Open the tag panel in the browser side panel.</td></tr>
+  <tr><td><code>activeTab</code></td><td>Read the current tab's title and URL when you click the extension button.</td></tr>
+  <tr><td><code>tabs</code></td><td>Open the page a bookmark points to from the side panel or the management page, and save the current page from a folder context menu. No other tab content is read.</td></tr>
+  <tr><td><code>contextMenus</code></td><td>Provide the "add this page to this folder" context menu entry.</td></tr>
+  <tr><td>Shortcuts <code>Ctrl/Cmd+Shift+Y</code>, <code>Ctrl/Cmd+Shift+E</code></td><td>Open the side panel, and open the full management page.</td></tr>
+  <tr><td>Address bar keyword <code>tb</code></td><td>Jump directly to a tag query from the address bar.</td></tr>
+</table>
+
+<h2>Data deletion</h2>
+<ul>
+  <li>Removing a bookmark removes it from your browser: it is moved to the extension's trash, where it can be restored, or deleted permanently. The extension keeps no copy elsewhere.</li>
+  <li>Uninstalling the extension clears all settings and undo history stored in <code>chrome.storage.local</code>.</li>
+</ul>
+
+<h2>Children</h2>
+<p>The extension is not directed at children and collects no personal information.</p>
+
+<h2>Changes</h2>
+<p>If this policy changes, this page is updated and the change is noted in the extension's release notes.</p>
+
+<h2>Contact</h2>
+<p>Questions, suggestions, or data-related requests: <a href="https://github.com/vivikuyo/tagmybookmarks/issues">github.com/vivikuyo/tagmybookmarks/issues</a></p>
+
+<hr>
+
+<h1 lang="zh-CN">隐私政策</h1>
+<p class="meta" lang="zh-CN">TagMyBookmarks — 更新日期：2026 年 11 月 29 日</p>
+
+<div lang="zh-CN">
+<p>本扩展在你本机读写你的浏览器书签，把标签写在书签标题末尾。<strong>不收集、不上传、不出售、不共享任何数据</strong>；没有服务器，没有统计，没有账号。</p>
+
+<h2>访问的数据</h2>
+<ul>
+  <li><strong>书签</strong>（标题、网址、所在文件夹、新增/移动/删除事件）：用于打标签、按标签查询、按目录整理，仅在本机读取。</li>
+  <li><strong>当前标签页的标题与网址</strong>：用于在工具栏弹窗中显示这一页的名称和收藏状态，以及把该页收藏为书签。仅在点击扩展按钮或按下快捷键时读取。</li>
+  <li><strong>扩展自身的设置</strong>（默认收藏目录、隐私组、回收站位置等）：存放在 <code>chrome.storage.local</code>，仅本机。</li>
+</ul>
+
+<h2>数据去向</h2>
+<ul>
+  <li>全部数据留在你的浏览器和本机。扩展不包含任何向外发送书签、网址或浏览记录的代码。</li>
+  <li>不含远程加载的脚本或样式。</li>
+  <li>不使用 Cookie，不做埋点、A/B 测试，不接入第三方 SDK。</li>
+  <li>浏览器自身的书签同步由浏览器厂商按其政策执行，与本扩展无关。</li>
+</ul>
+
+<h2>数据删除</h2>
+<ul>
+  <li>取消收藏或删除书签，即从浏览器书签中移入扩展回收站（可恢复）或彻底删除，扩展不留副本。</li>
+  <li>卸载扩展即清除 <code>chrome.storage.local</code> 中的全部设置与撤销记录。</li>
+</ul>
+
+<h2>儿童隐私</h2>
+<p>本扩展不面向儿童，不收集任何个人信息。</p>
+
+<h2>变更</h2>
+<p>隐私政策发生变化时，将更新本页并在扩展的更新说明中注明。</p>
+
+<h2>联系方式</h2>
+<p>问题、建议或数据相关请求：<a href="https://github.com/vivikuyo/tagmybookmarks/issues">github.com/vivikuyo/tagmybookmarks/issues</a></p>
+</div>
+
+</body>
+</html>
