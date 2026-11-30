@@ -307,10 +307,10 @@ Two fixes. When a folder and the bookmarks inside it are selected in the same de
 | 小型促销图 440×280 | `store/assets/promo-440x280.png` | 可留空 |
 | 大型促销图 1400×560 | `store/assets/promo-1400x560.png` | 仅用于精选展示，可留空 |
 | 宣传视频 | 留空 | 只接受 YouTube 链接，无视频则不填 |
-| 官网 URL | `https://github.com/vivikuyo/tagmybookmarks` | 与 manifest 的 `homepage_url` 一致 |
-| 支持 URL | `https://github.com/vivikuyo/tagmybookmarks/issues` | 用户提问入口 |
-| 支持邮箱 | 填本人常用邮箱 | 会公开展示在详情页 |
-| 成人内容 | 否 | |
+| 官方网址 | 留空 | 只对已在 Google Search Console 验证所有权的站点开放，未验证时下拉为空 |
+| 首页网址 | `https://github.com/vivikuyo/tagmybookmarks` | 上限 2048 字符，须为可公开访问的网址 |
+| 支持信息页面网址 | `https://github.com/vivikuyo/tagmybookmarks/issues` | 必须是网页地址，不能填邮箱 |
+| 成人内容 | 否（保持关闭） | 关掉才允许在所有地区分发 |
 
 ### 14.2 隐私规范页（Privacy practices）
 
@@ -341,6 +341,7 @@ Two fixes. When a folder and the bookmarks inside it are selected in the same de
 | Trader 状态 | 非商业（non-trader） | 第 11 节 |
 | 邮箱验证 | 完成 | 首次提交前必须验证发布者邮箱 |
 | 开发者身份验证 | 按提示完成 | 部分地区要求，需要身份证件与人脸核验 |
+| 联系邮箱 | 账号设置内填写 | 详情页不单独展示，用户反馈走支持信息页面网址 |
 
 ### 14.5 审核备注（Notes for reviewer）
 
