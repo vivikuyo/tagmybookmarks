@@ -1,20 +1,28 @@
-# Chrome 应用商店 · 提交文案（可直接粘贴）
+# Chrome 应用商店・提交文案（可直接粘贴）
 
 每个方框内为可直接复制的正文，方框外为字段说明。英文栏按后台语言填写，中文栏仅在增加中文语种时使用。
 
----
+
+
+***
 
 ## 1. 名称
+
+
 
 ```
 TagMyBookmarks
 ```
 
----
+
+
+***
 
 ## 2. 简短说明（Summary，上限 132 字符，需手填）
 
 英文（123 字符）：
+
+
 
 ```
 Tag-based bookmark manager: boolean tag queries, related-tag narrowing. Tags are stored in bookmark titles and follow sync.
@@ -22,13 +30,19 @@ Tag-based bookmark manager: boolean tag queries, related-tag narrowing. Tags are
 
 中文（37 字符）：
 
+
+
 ```
 书签标签化管理：布尔标签查询、相关标签收窄，标签写在标题里，随浏览器同步。
 ```
 
----
 
-## 3. 详细描述 · 英文
+
+***
+
+## 3. 详细描述・英文
+
+
 
 ```
 TagMyBookmarks is a browser extension for managing bookmarks with tags. Tags are written into the bookmark title, so the browser's own bookmark manager shows them, and they are carried by browser sync and by HTML export. The extension has no server; all processing happens locally.
@@ -50,12 +64,18 @@ Other entry points. Typing tb in the address bar opens a tag query. Ctrl/Cmd+Shi
 Data. No server, no collection, no transmission, no sale and no sharing of user data. All processing is local.
 ```
 
----
 
-## 4. 详细描述 · 中文
+
+***
+
+## 4. 详细描述・中文
+
+
 
 ```
-TagMyBookmarks 是一款以标签管理浏览器书签的扩展。标签写入书签标题末尾，浏览器自带的书签管理器可直接显示，浏览器同步与 HTML 导出均会保留。扩展不含服务器，全部处理在本机完成。
+TagMyBookmarks 是一款以标签管理浏览器书签的扩展。传统浏览器的书签管理依赖文件夹目录树，一条书签只能放在一个位置。书签少的时候还好，一旦数量多起来，就容易遇到两个问题：保存时不知道该归到哪个文件夹，查找时也很难从层层目录中找到想要的内容。
+TagMyBookmarks 提供了一种更灵活的管理方式：用标签代替固定的文件夹归属。 保存书签时，可以顺手添加一个或多个标签，让同一条书签拥有多个分类维度。需要查找时，通过标签云快速筛选，按照用途、主题或其他自定义标签定位书签，不必再纠结应该把它放在哪个文件夹，也不用在庞大的书签列表里反复翻找。
+扩展直接将标签写入书签标题末尾，利用浏览器原生书签同步机制保存数据，多设备无缝同步，无需服务器，也不依赖额外的云端服务。
 
 标签格式。每个标签写作 [#标签名]，原有标题保留在标签组之前，多个标签之间以空格分隔。扩展自身的配置同样写在标题中，以 [**...] 形式置于末尾。除书签文件外不设其他数据存储。
 
@@ -74,23 +94,31 @@ TagMyBookmarks 是一款以标签管理浏览器书签的扩展。标签写入�
 数据。无服务器，不收集、不上传、不出售、不共享用户数据，全部处理在本机完成。
 ```
 
----
+
+
+***
 
 ## 5. 分类、语言、地区
 
-| 字段 | 值 |
-|---|---|
-| 分类（Category） | Productivity |
-| 主要语言 | English (United States) |
-| 其他语言（可选） | 中文（简体） |
-| 地区 | 所有地区 |
-| 定价 | 免费 |
 
----
+
+| 字段           | 值                       |
+| ------------ | ----------------------- |
+| 分类（Category） | Productivity            |
+| 主要语言         | English (United States) |
+| 其他语言（可选）     | 中文（简体）                  |
+| 地区           | 所有地区                    |
+| 定价           | 免费                      |
+
+
+
+***
 
 ## 6. 单一用途说明（Single purpose）
 
 英文：
+
+
 
 ```
 TagMyBookmarks makes browser bookmarks searchable and editable by tag. It reads and writes bookmark titles to store tags, and provides tag search, tagging and folder management in a side panel, a toolbar popup and a management page.
@@ -98,11 +126,15 @@ TagMyBookmarks makes browser bookmarks searchable and editable by tag. It reads 
 
 中文（参考）：
 
+
+
 ```
 本扩展用于按标签检索和管理浏览器书签：读写书签标题以保存标签，并在侧边栏、工具栏弹窗与管理页中提供标签检索、打标签和目录管理功能。
 ```
 
----
+
+
+***
 
 ## 7. 权限理由（Permission justification）
 
@@ -110,11 +142,15 @@ TagMyBookmarks makes browser bookmarks searchable and editable by tag. It reads 
 
 `bookmarks`（触发提示：读取和更改您的书签）
 
+
+
 ```
 The extension's core function depends on the bookmark tree. It reads the tree to build the tag index and the folder views, and it writes to bookmarks only when the user acts on them: renaming a bookmark, changing its URL, moving it to another folder, deleting it, or appending a tag to its title. No bookmark data is transmitted outside the device.
 ```
 
 `tabs`（触发提示：读取您的浏览记录）
+
+
 
 ```
 Used only to identify and save the page the user is currently viewing. The toolbar popup reads the active tab's title and URL to prefill the save form; the side panel's folder context menu saves the current tab into the chosen folder. Only the active tab's title and URL are read, only during a user action, and nothing is transmitted.
@@ -122,11 +158,15 @@ Used only to identify and save the page the user is currently viewing. The toolb
 
 `storage`
 
+
+
 ```
 Stores the extension's settings, the trash contents and the undo history locally through chrome.storage.local. No data leaves the device.
 ```
 
 `activeTab`
+
+
 
 ```
 Gives the popup temporary access to the current tab when the user clicks the extension icon, so that the page title and URL can be prefilled.
@@ -134,11 +174,15 @@ Gives the popup temporary access to the current tab when the user clicks the ext
 
 `sidePanel`
 
+
+
 ```
 Opens the extension's main interface in the browser side panel, either from the extension icon or from a keyboard shortcut.
 ```
 
 `contextMenus`
+
+
 
 ```
 Adds a folder context menu entry that saves the current page into that folder.
@@ -146,55 +190,84 @@ Adds a folder context menu entry that saves the current page into that folder.
 
 `omnibox`（关键字 `tb`）
 
+
+
 ```
 Lets the user type a tag query in the address bar and open the result in the extension.
 ```
 
 `commands`
 
+
+
 ```
 Registers two keyboard shortcuts: one opens the side panel, the other opens the management page.
 ```
 
----
+
+
+***
 
 ## 8. 远程代码
+
+
 
 ```
 否。全部代码随扩展包分发，不含 eval、new Function、远程脚本或远程样式表，不加载任何外部资源。
 ```
 
----
+
+
+***
 
 ## 9. 数据使用（Data usage）
 
-- 是否收集或使用用户数据：**否**。书签、网址、配置与回收站内容均保存在本机，不出设备，按 Chrome 的定义不构成收集。
-- 以下三项合规承诺全部勾选：
-  - 不向第三方出售或转让用户数据。
-  - 不将用户数据用于与扩展单一用途无关的目的。
-  - 不将用户数据用于判定信用度或用于借贷相关目的。
 
----
+
+* 是否收集或使用用户数据：**否**。书签、网址、配置与回收站内容均保存在本机，不出设备，按 Chrome 的定义不构成收集。
+
+* 以下三项合规承诺全部勾选：
+
+
+  * 不向第三方出售或转让用户数据。
+
+  * 不将用户数据用于与扩展单一用途无关的目的。
+
+  * 不将用户数据用于判定信用度或用于借贷相关目的。
+
+
+
+***
 
 ## 10. 隐私政策 URL
+
+
 
 ```
 https://github.com/vivikuyo/tagmybookmarks/blob/main/PRIVACY.md
 ```
 
----
+
+
+***
 
 ## 11. Trader 声明（EU DSA）
+
+
 
 ```
 非商业（non-trader）。本扩展免费提供、无内购、无广告、无付费功能。
 ```
 
----
+
+
+***
 
 ## 12. 版本更新说明（What's new in this version，1.0.11）
 
 英文：
+
+
 
 ```
 Two fixes. When a folder and the bookmarks inside it are selected in the same delete operation, those bookmarks are no longer removed permanently: they now move to the trash together with the folder and can be restored. The side panel's folder view no longer flattens nested folders: each level is indented, a row shows only that folder's own name, and the full path moved to the tooltip.
@@ -202,12 +275,83 @@ Two fixes. When a folder and the bookmarks inside it are selected in the same de
 
 中文：
 
+
+
 ```
 修复两处问题。同一批操作中同时选中目录及其内部书签时，这些书签不再被永久删除，而是随目录一起移入回收站，可撤销恢复。侧边栏目录视图不再把下级目录平铺到同一层：现按层级缩进，每行只显示该级目录名，完整路径移至鼠标悬停提示。
 ```
 
----
+
+
+***
 
 ## 13. 需注意的一处表述更正
 
 现有 Edge 商店描述中写的是「标签以 `[tag]` 形式追加到标题」，与代码实际写入格式不一致。`lib/title.js` 的 `buildTitle()` 写入的是 `[#tag]`，配置组为 `[**...]`。Chrome 这份文案已按实际格式写作 `[#tag]`；Edge 商店详情页建议同步更正，避免审核时与实际行为不一致。
+---
+
+## 14. 后台其余字段
+
+### 14.1 商店详情页（Store listing）
+
+| 字段 | 填法 | 说明 |
+|---|---|---|
+| 产品名称 | `TagMyBookmarks` | 由 manifest 的 `name` 自动带入，不可编辑 |
+| 版本 | `1.0.11` | 由 manifest 带入，不可编辑 |
+| 简短说明 | 第 2 节 | 手填，上限 132 字符 |
+| 详细描述 | 第 3 节 | 上限 16000 字符 |
+| 分类 | `Productivity` | 单选 |
+| 语言 | `English (United States)` | 主要语言 |
+| 商店图标 128×128 | `icons/icon128.png` | 直接用包内图标 |
+| 截图（1–5 张，1280×800） | `store/assets/screenshots/shot-1/2/3.png` | 三张全部上传，按 1、2、3 顺序 |
+| 小型促销图 440×280 | `store/assets/promo-440x280.png` | 可留空 |
+| 大型促销图 1400×560 | `store/assets/promo-1400x560.png` | 仅用于精选展示，可留空 |
+| 宣传视频 | 留空 | 只接受 YouTube 链接，无视频则不填 |
+| 官网 URL | `https://github.com/vivikuyo/tagmybookmarks` | 与 manifest 的 `homepage_url` 一致 |
+| 支持 URL | `https://github.com/vivikuyo/tagmybookmarks/issues` | 用户提问入口 |
+| 支持邮箱 | 填本人常用邮箱 | 会公开展示在详情页 |
+| 成人内容 | 否 | |
+
+### 14.2 隐私规范页（Privacy practices）
+
+| 字段 | 填法 |
+|---|---|
+| 单一用途说明 | 第 6 节 |
+| 权限理由 | 第 7 节，逐条对应 |
+| 是否使用远程代码 | 否，并勾选「不使用远程代码」确认项 |
+| 数据使用类别 | 全部不勾 |
+| 三项合规承诺 | 全部勾选 |
+| 隐私政策 URL | 第 10 节 |
+| 有限使用（Limited Use）认证 | 勾选 |
+
+### 14.3 分发设置（Distribution）
+
+| 字段 | 填法 | 说明 |
+|---|---|---|
+| 付款 | 免费，无内购 | |
+| 可见性 | 公开（Public） | 仅在需要邀请测试时选不公开或私有 |
+| 地区 | 所有地区 | 可先只选中国大陆，再逐步放开 |
+| 发布方式 | 审核通过后自动发布 | 勾选后无需再手动点发布 |
+
+### 14.4 发布者与账号
+
+| 字段 | 填法 | 说明 |
+|---|---|---|
+| 发布者显示名 | `vivikuyo` | 与 GitHub 账号一致，显示在详情页「开发者」处 |
+| Trader 状态 | 非商业（non-trader） | 第 11 节 |
+| 邮箱验证 | 完成 | 首次提交前必须验证发布者邮箱 |
+| 开发者身份验证 | 按提示完成 | 部分地区要求，需要身份证件与人脸核验 |
+
+### 14.5 审核备注（Notes for reviewer）
+
+英文，粘贴到提交页的备注栏。无账号体系，说明清楚入口即可：
+
+```
+No account or sign-in is required. After installing:
+
+1. Click the toolbar icon on any web page to open the popup. Enter one or more tags, choose a destination folder, then click Save. The bookmark is created in the chosen folder with the tags appended to its title.
+2. Open the side panel (Ctrl/Cmd+Shift+Y, or the side panel button). Type a tag in the left query box to filter bookmarks; switch between the flat and folder views with the toggle above the list.
+3. Open the management page (Ctrl/Cmd+Shift+E) to see the overview with health checks, the tag page and the two-pane folder tree.
+
+All data is written only to the browser's bookmarks and to chrome.storage.local. The extension makes no network requests. Bookmarks created during review can be removed from the trash in the management page.
+```
