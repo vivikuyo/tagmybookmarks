@@ -115,7 +115,15 @@ Gives the popup temporary access to the current tab when the user clicks the ext
 | Support / 反馈 | `https://github.com/vivikuyo/tagmybookmarks/issues` |
 | Privacy policy | `https://github.com/vivikuyo/tagmybookmarks/blob/main/PRIVACY.md` |
 
-## 9. 更新说明（上传 1.0.11 时的 What's new）
+## 9. 更新说明（1.0.12）
+
+**后台没有「What's new」输入框**：Chrome 的包 / 商品详情 / 隐私 / 分发四个标签里都没有这个字段，Edge 的 Details for <language> 页同样只有名字、描述、图标、宣传图、截图、YouTube、搜索词。更新日志写在哪里，见 `chrome-copy.md` 第 12 节：GitHub Release 正文是唯一的正式去处，商品描述末尾可选加一段「最新更新」。
+
+发给用户看的一行摘要（放描述或 Release 开头都行）：
+
+```
+The folder view refreshes right after you edit a bookmark; each of the three disguise buttons takes its own color; the private view's idle timeout is configurable; the dashboard shows the current version.
+```
 
 英文：
 

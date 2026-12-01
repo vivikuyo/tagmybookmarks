@@ -265,7 +265,23 @@ https://vivikuyo.github.io/tagmybookmarks/privacy.html
 
 ***
 
-## 12. 版本更新说明（What's new in this version，1.0.11）
+## 12. 版本更新说明（1.0.12）
+
+**Chrome 应用商店后台没有「What's new in this version」这个字段**（包 / 商品详情 / 隐私 / 分发四个标签里都没有），扩展也不像 Google Play 那样按版本显示更新日志。这段文字的正确去处只有 GitHub Release 正文，以及下面可选的做法：在商品详情末尾加一个「最新更新」小节（会长期留在描述里，下次发版要自己改）。
+
+商品详情末尾可选追加（英文）：
+
+```
+What's new in 1.0.12: the folder view refreshes right after you edit a bookmark; each of the three disguise buttons takes its own color; the private view's idle timeout is configurable (0-120 minutes); the dashboard shows the current version next to its title.
+```
+
+商品详情末尾可选追加（中文）：
+
+```
+1.0.12 更新：改完书签后目录视图立即刷新；三个伪装按钮可分别设色；隐私视图空闲退出时长可配（0-120 分钟）；管理台标题显示当前版本。
+```
+
+1.0.12 的完整说明见 GitHub Release 正文（`https://github.com/vivikuyo/tagmybookmarks/releases/tag/v1.0.12`）。
 
 英文：
 
