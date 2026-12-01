@@ -574,6 +574,47 @@ if (api) {
   } catch (e) {
     fail.push('加标签流程抛异常：' + e.message);
   }
+
+  // 输入框回车加标签：后台已改写标题，必须丢掉全库快照重取，
+  // 否则目录模式列表直接读 app.allRows，会被 loadAllRows 的缓存判断挡住，
+  // 表现就是「toast 提示成功，但目录列表没有变化」
+  try {
+    app.group = 'dir';
+    app.grpCollapsed.clear();
+    app.autoOpen = null;
+    app.selected.clear();
+    api.renderList();
+    const li = api.listEl.querySelectorAll('li.row')[0];
+    const pick = li && li.querySelector('input.pick');
+    ok(!!pick, '目录模式的行里有勾选框');
+    pick.checked = true;
+    pick.dispatch('change');
+    ok(app.selected.size === 1, '行内勾选选中 1 条书签');
+
+    sent.length = 0;
+    respond = (msg) => {
+      if (msg.type === 'tags:add') return { ok: true, written: 1 };
+      if (msg.type === 'bookmarks:all') return { ok: true, items: rows, total: rows.length };
+      if (msg.type === 'folders:list') return { ok: true, tree };
+      if (msg.type === 'query') return { ok: true, items: [], counts: { all: 2 }, allTags: [] };
+      return { ok: true };
+    };
+    api.tagInput.value = '新标签';
+    api.tagInput.dispatch('keydown', { key: 'Enter' });
+    // 处理器是 async：send → reloadRows → run 有多层 await，交替推进微任务与假定时器
+    for (let i = 0; i < 50; i++) {
+      await Promise.resolve();
+      flushTimers();
+    }
+
+    const iAdd = sent.findIndex((m) => m.type === 'tags:add');
+    const iAll = sent.findIndex((m) => m.type === 'bookmarks:all');
+    ok(iAdd >= 0, '回车确实发了 tags:add');
+    ok(iAdd >= 0 && iAll > iAdd, '加标签后重取了全库快照（只调 run 会被缓存挡住，目录列表停在旧数据）');
+    ok(/已为 \d+ 条书签加标签/.test(api.toastEl.textContent), '成功提示照常显示：' + api.toastEl.textContent);
+  } catch (e) {
+    fail.push('回车加标签链路抛异常：' + e.message);
+  }
 }
 
 // ---------------------------------------------------------------- 查询分两格 + 打标签候选框

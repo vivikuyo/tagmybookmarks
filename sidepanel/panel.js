@@ -480,7 +480,9 @@ function bind() {
     await send({ type: 'tags:add', ids: selectedIds(), tags });
     tagInput.value = '';
     syncTagClear();
-    await run();
+    // 后台已改写标题，必须丢掉全库快照重取：目录模式的列表直接读 app.allRows，
+    // 只调 run() 会被 loadAllRows 的缓存判断挡住，表现为提示成功但列表不动
+    await reloadRows();
     toast(`已为 ${app.selected.size} 条书签加标签`);
   });
 
@@ -1538,7 +1540,8 @@ function renameRow(li, item) {
     if (!v || v === item.title) return;
     try {
       await send({ type: 'node:rename', id: nodeIdsOf(item)[0], title: v });
-      await run(); // 重查一遍：标题/标签按新标题重建
+      // 标题改了要重取整份快照：目录模式的列表读 app.allRows，只调 run() 会被缓存挡住
+      await reloadRows();
       toast('已重命名（标签保留）');
     } catch (e) {
       toast(e.message, true);
@@ -1709,7 +1712,7 @@ function editRowUrl(li, item) {
     if (!v || v === item.url) return;
     try {
       await send({ type: 'node:url', id: nodeIdsOf(item)[0], url: v });
-      await run();
+      await reloadRows();
       toast('已更新网址');
     } catch (e) {
       toast(e.message || '保存失败', true);
@@ -1763,7 +1766,8 @@ function renderChip(item, tag) {
     }
     resetChip();
     await send({ type: 'tags:remove', ids: nodeIdsOf(item), tags: [tag] });
-    await run();
+    // 摘掉单个标签同样改写了标题，必须重取快照，否则 chip 留在原地
+    await reloadRows();
     toast(`已摘掉 #${tag}`);
   });
 

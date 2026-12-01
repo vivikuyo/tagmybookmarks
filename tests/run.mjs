@@ -1738,6 +1738,14 @@ ok(cssSrc.includes('.tagchip .chip-name') && cssSrc.includes('max-width: 220px')
   'T150i 只透明化「书签栏 / 其他书签」这一层容器（无名根兼容下沉）');
   ok(!pn.includes('for (const root of app.foldersTree || []) {'),
   'T150j 不再连剥两层：曾把顶层目录当容器吃掉，导致下级目录平铺、顶层目录消失');
+  ok(/node:rename[\s\S]{0,160}?await reloadRows\(\);/.test(pn),
+  'T150k 改名后重取全库快照（目录模式的列表读 app.allRows，只调 run() 会被缓存挡住）');
+  ok(/node:url[\s\S]{0,160}?await reloadRows\(\);/.test(pn),
+  'T150l 改网址后重取全库快照');
+  ok(/tags:remove', ids: nodeIdsOf\(item\)[\s\S]{0,220}?await reloadRows\(\);/.test(pn),
+  'T150m 摘掉单个标签后重取全库快照（否则 chip 留在原地）');
+  ok(/tags:add', ids: selectedIds\(\)[\s\S]{0,240}?await reloadRows\(\);/.test(pn),
+  'T150n 输入框回车加标签后重取全库快照（曾提示成功但目录列表不动）');
 }
 
 
