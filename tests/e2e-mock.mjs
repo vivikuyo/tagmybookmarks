@@ -806,6 +806,27 @@ if (srcId) {
     const fl2 = await call({ type: 'folders:list' });
     const stillThere = (function walk(nodes) { for (const n of nodes || []) { if (n.id === cutSrc.id) return true; if (walk(n.children)) return true; } return false; })(fl2.tree);
     ok(stillThere, 'E180 剪切后文件夹仍在（只是换了位置）');
+    ok(cut.copied === 0, 'E179b 剪切粘贴只搬不复制：copied 必须是 0（否则粘出来是双份）');
+    const findNode = (nodes, id) => {
+      for (const n of nodes || []) {
+        if (String(n.id) === String(id)) return n;
+        const r = findNode(n.children, id);
+        if (r) return r;
+      }
+      return null;
+    };
+    const tgtNode = findNode(fl2.tree, nf.id);
+    const sameName = (tgtNode && tgtNode.children || []).filter((c) => !c.url && c.title === cutSrc.title).length;
+    ok(sameName === 1, `E179c 剪切后目标目录里同名子目录只有 1 份（实际 ${sameName}）`);
+    const occ = (function count(nodes) {
+      let n = 0;
+      for (const x of nodes || []) {
+        if (String(x.id) === String(cutSrc.id)) n++;
+        n += count(x.children);
+      }
+      return n;
+    })(fl2.tree);
+    ok(occ === 1, `E179d 被剪的目录在整棵树里只出现一次（实际 ${occ}）`);
     const ul = await call({ type: 'undo:list' });
     ok(ul.items.length && /剪切粘贴/.test(ul.items[ul.items.length - 1].label || ''), 'E181 剪切粘贴进撤销栈');
     const un = await call({ type: 'undo:apply', index: ul.items.length - 1 });

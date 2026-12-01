@@ -1818,22 +1818,25 @@ async function handle(msg) {
       }
     };
 
-    // 复制书签（标题带标签后缀，粘出来标签就在）
-    for (const id of clip.bookmarks || []) {
-      try {
-        const [n] = await chrome.bookmarks.get(String(id));
-        if (!n || !n.url) continue;
-        await chrome.bookmarks.create({ parentId: targetId, title: n.title, url: n.url });
-        copied++;
-      } catch {}
-    }
-    // 复制文件夹：整棵子树
-    for (const id of clip.folders || []) {
-      try {
-        const [n] = await chrome.bookmarks.get(String(id));
-        if (!n || n.url) continue;
-        await copyTree(n, targetId);
-      } catch {}
+    // 复制模式才重建副本。剪切只做下面的 move，否则等于"先复制一份再把原件挪过去"，粘贴出来是双份
+    if (mode === 'copy') {
+      // 复制书签（标题带标签后缀，粘出来标签就在）
+      for (const id of clip.bookmarks || []) {
+        try {
+          const [n] = await chrome.bookmarks.get(String(id));
+          if (!n || !n.url) continue;
+          await chrome.bookmarks.create({ parentId: targetId, title: n.title, url: n.url });
+          copied++;
+        } catch {}
+      }
+      // 复制文件夹：整棵子树
+      for (const id of clip.folders || []) {
+        try {
+          const [n] = await chrome.bookmarks.get(String(id));
+          if (!n || n.url) continue;
+          await copyTree(n, targetId);
+        } catch {}
+      }
     }
 
     // 剪切：原对象移动到目标（会推动失效缓存），进撤销栈

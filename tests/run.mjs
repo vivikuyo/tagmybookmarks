@@ -2434,6 +2434,8 @@ ok(cssSrc.includes('.tagchip .chip-name') && cssSrc.includes('max-width: 220px')
   ok(pj.includes("await send({ type: 'bookmarks:paste', targetId: folderId, clip })"), 'T193m 粘贴走后台 bookmarks:paste，复用原有复制/剪切逻辑');
   ok(pj.includes("if (mode === 'cut') setClip(null);") && pj.includes('剪切是一次性的，粘完就清'), 'T193n 剪切粘完即清空，不会粘出两份');
   ok(pj.includes('deleteNow(t.folders, t.bookmarks)') && pj.includes("await send({ type: 'delete', ids: folders.concat(bookmarks) })"), 'T193o 删除仍走回收站那条链路');
+  const bg2 = readFileSync(new URL('../background.js', import.meta.url), 'utf8');
+  ok(bg2.includes("if (mode === 'copy') {\n      // 复制书签（标题带标签后缀，粘出来标签就在）"), 'T193v 剪切粘贴不会先复制一份再挪（否则粘出来是双份）');
   ok(pj.includes("await send({ type: 'folder:create', parentId: String(node.id), title })") || pj.includes("type: 'folder:create'"), 'T193p 新建子文件夹沿用后台 folder:create');
   ok(pc.includes('.grp-new {') && pc.includes('.grp-new-name') && pc.includes('.grp-new-ok') && pc.includes('.grp-new-no'), 'T193q 就地新建那一行有样式，纯鼠标可点');
 }
