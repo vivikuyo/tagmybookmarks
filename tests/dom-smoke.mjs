@@ -319,7 +319,7 @@ const tail = `
 ;return { app, updateBulk, syncGroupChecks, syncRowHighlights, renderList, render, bulkAction,
   selectedFolderIds, branchKeys, folderKey, buildFolderIndex, toastEl, listEl, tagInput, toast,
   renderRow, isGroupCollapsed, applyGroupBtn, paintAct, bind, ACT_ICON, applyDensity, DENSITY_ICON, buildExpr, qEl, qTextEl, tagMenuEl, renderTagMenu, insertMenuTag, closeTagMenu,
-  onFakeClick, enterPrivateView, exitPrivateView, resetFakeSeq, renderCloud, cloudEl };`;
+  onFakeClick, enterPrivateView, exitPrivateView, resetFakeSeq, renderCloud, cloudEl, fetchState };`;
 
 const doc = new Doc();
 const win = {
@@ -645,6 +645,33 @@ if (api) {
     ok(!!saved && saved.style.color === colorFor('收藏', {}), '没设色的仍按名字自动取色：' + (saved && saved.style.color));
   } catch (e) {
     fail.push('伪装按钮颜色渲染抛异常：' + e.message);
+  }
+}
+
+// ---------------------------------------------------------------- 伪装按钮的颜色：从 state 接过来
+
+if (api) {
+  try {
+    respond = (msg) => {
+      if (msg.type === 'state') {
+        return {
+          ok: true, tags: [], dirTags: [], dirStats: {},
+          config: { colors: {} }, prefs: {},
+          privacy: { fakes: [
+            { name: '阅读', count: 4, color: '3' },
+            { name: '收藏', count: 7, color: '#2f9e63' },
+            { name: '稍后', count: 2 },
+          ] },
+        };
+      }
+      return { ok: true };
+    };
+    await api.fetchState(false, false);
+    ok(api.app.fakes.map((f) => f.color).join('|') === '3|#2f9e63|',
+      '侧栏接住 state 里三个按钮的颜色（漏映射会让管理台设的色不生效）：'
+      + api.app.fakes.map((f) => f.color).join('|'));
+  } catch (e) {
+    fail.push('伪装按钮颜色映射抛异常：' + e.message);
   }
 }
 

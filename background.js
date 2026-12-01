@@ -1589,8 +1589,10 @@ async function handle(msg) {
     if (!Object.keys(patch).length) return { ok: true, ...privacyState() };
     await writePrefs(patch);
     // 目录名单变了：如果刚从"排除"转成隐私，索引必须重建，否则后台仍看不到这些书签
-    if (Array.isArray(msg.dirs)) {
-      await rebuild();
+    const dirsChanged = Array.isArray(msg.dirs);
+    if (dirsChanged) await rebuild();
+    // 入口三槽（名字/假计数/颜色）只在侧栏显示，改完要它重载一次，否则要等重开侧栏才生效
+    if (dirsChanged || Array.isArray(msg.fakes)) {
       try {
         await chrome.runtime.sendMessage({ type: 'app:changed', reason: 'privacy' });
       } catch {}

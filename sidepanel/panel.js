@@ -111,7 +111,12 @@ async function fetchState(includePrivate, onlyPrivate) {
   app.dirTags = st.dirTags || [];
   app.dirStats = st.dirStats || { folders: 0, deepFolders: 0, tags: 0 };
   const p = st.privacy || {};
-  app.fakes = (p.fakes || []).map((f) => ({ name: String(f.name || ''), count: Number(f.count) || 0 }));
+  // 颜色要一起带过来：漏掉这一步，管理台设了色侧栏仍按名字取色（表现为「保存后没变化」）
+  app.fakes = (p.fakes || []).map((f) => ({
+    name: String(f.name || ''),
+    count: Number(f.count) || 0,
+    color: String(f.color || ''),
+  }));
   $('#relatedOnly').checked = String(app.prefs.relatedOnly ?? '1') !== '0';
   app.dirEnabled = String(app.prefs.folderTags ?? '1') !== '0';
   renderDirPane(app.dirEnabled);
