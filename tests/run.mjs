@@ -627,6 +627,18 @@ for (const f of ['space/space.js', 'space/tags.js', 'space/overview.js', 'sidepa
   ok(/else setTimeout\(\(\) => \$\('#modalOk'\)\.focus\(\)/.test(js), 'T46i 纯确认框聚焦确定按钮');
 }
 
+// T46j：伪装按钮的着色辅助函数必须在模块作用域
+// 曾把它们插进 bindPrivacy() 里，renderPrivacy 调用时直接 ReferenceError，
+// 整块「入口：三个伪装按钮」只剩标题、三个输入行全消失
+{
+  const js = readFileSync(new URL('../space/tags.js', import.meta.url), 'utf8');
+  for (const fn of ['paintFakeSwatch', 'fakeRowValues', 'buildFakes', 'openFakePalette']) {
+    ok(new RegExp('\nfunction ' + fn + '\\(').test(js),
+      `T46k ${fn} 在模块作用域（缩进进函数里会让渲染整块报错）`);
+  }
+  ok(/row\.append\(idx, name, count, sw\);/.test(js), 'T46l 入口行渲染时带上色块，且渲染路径能拿到 paintFakeSwatch');
+}
+
 // T46c：行密度三档（侧边栏），标签不做截断
 {
   const html = readFileSync(new URL('../sidepanel/panel.html', import.meta.url), 'utf8');

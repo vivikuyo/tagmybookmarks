@@ -1224,6 +1224,41 @@ function movePrivTagSuggest(delta) {
   return true;
 }
 
+// 伪装按钮的色块：没设色时画斜纹表示「自动」，设了就把实色铺上
+function paintFakeSwatch(btn, color) {
+  const hex = resolveColorValue(color);
+  btn.dataset.color = color || '';
+  btn.classList.toggle('auto', !hex);
+  btn.style.background = hex || '';
+  btn.title = hex ? `按钮颜色 ${hex}` : '按钮颜色：自动（按名字取色）';
+}
+
+/** 读回三行输入；slot/color 用来把某一行的颜色替换成刚选的值 */
+function fakeRowValues(slot, color) {
+  const names = [...document.querySelectorAll('.fake-name')].map((x) => x.value.trim());
+  const counts = [...document.querySelectorAll('.fake-count')].map((x) => Number(x.value) || 0);
+  const colors = [...document.querySelectorAll('.fake-color')].map((x) => x.dataset.color || '');
+  if (slot != null) colors[slot] = color == null ? '' : String(color);
+  return { names, counts, colors };
+}
+
+function buildFakes(v) {
+  return v.names.map((name, i) => ({ name, count: v.counts[i], color: v.colors[i] }));
+}
+
+function openFakePalette(swatch, slot) {
+  fillPalettePop(async (value) => {
+    const v = fakeRowValues(slot, value);
+    if (v.names.some((n) => !n)) {
+      toast('先填满三个伪装按钮的名字，再设颜色', true);
+      return;
+    }
+    paintFakeSwatch(swatch, value);
+    await savePrivacy({ fakes: buildFakes(v) });
+  }, '自动取色');
+  placePalettePop(swatch);
+}
+
 function bindPrivacy() {
   const addTag = $('#privTagAdd');
   if (addTag) {
@@ -1309,40 +1344,6 @@ function bindPrivacy() {
     });
   }
 
-// 伪装按钮的色块：没设色时画斜纹表示「自动」，设了就把实色铺上
-function paintFakeSwatch(btn, color) {
-  const hex = resolveColorValue(color);
-  btn.dataset.color = color || '';
-  btn.classList.toggle('auto', !hex);
-  btn.style.background = hex || '';
-  btn.title = hex ? `按钮颜色 ${hex}` : '按钮颜色：自动（按名字取色）';
-}
-
-/** 读回三行输入；slot/color 用来把某一行的颜色替换成刚选的值 */
-function fakeRowValues(slot, color) {
-  const names = [...document.querySelectorAll('.fake-name')].map((x) => x.value.trim());
-  const counts = [...document.querySelectorAll('.fake-count')].map((x) => Number(x.value) || 0);
-  const colors = [...document.querySelectorAll('.fake-color')].map((x) => x.dataset.color || '');
-  if (slot != null) colors[slot] = color == null ? '' : String(color);
-  return { names, counts, colors };
-}
-
-function buildFakes(v) {
-  return v.names.map((name, i) => ({ name, count: v.counts[i], color: v.colors[i] }));
-}
-
-function openFakePalette(swatch, slot) {
-  fillPalettePop(async (value) => {
-    const v = fakeRowValues(slot, value);
-    if (v.names.some((n) => !n)) {
-      toast('先填满三个伪装按钮的名字，再设颜色', true);
-      return;
-    }
-    paintFakeSwatch(swatch, value);
-    await savePrivacy({ fakes: buildFakes(v) });
-  }, '自动取色');
-  placePalettePop(swatch);
-}
 
   const saveFakes = $('#privFakeSave');
   if (saveFakes) {
