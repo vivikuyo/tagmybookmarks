@@ -353,6 +353,7 @@ body[data-density="ultra"] { --caret-w: 4px; --caret-h: 7px; --caret-box: 12px; 
 /* 勾上的目录行整行着色，和书签行的选中态同一套 */
 .grp.on { background: color-mix(in srgb, var(--accent) 10%, var(--bg-soft)); }
 .grp.drop { box-shadow: inset 0 0 0 2px var(--accent); }
+.grp.dragging { opacity: .45; }
 .grp-rename {
   flex: 1 1 auto; min-width: 0;
   padding: 1px 4px; border: 1px solid var(--accent); border-radius: 4px;

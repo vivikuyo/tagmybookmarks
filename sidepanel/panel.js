@@ -42,6 +42,7 @@ const app = {
   folderParent: null,   // id → 上级 id
   rowsByParent: null,   // parentId → 该书签（按 seq 序）
   dragKey: null,        // 正在拖的书签 key
+  dragFolder: null,     // 正在拖的目录 id（目录也能整棵拖到别的目录里）
   jumpOnce: true,       // 下一次 run() 是否要"跳到第一处命中"（只有用户改查询时才置 true）
   pageLimit: 1000,      // 一次取多少条（滚到底自动往上加 1000）
   pendingLoad: false,   // 上一页被截断，列表末尾还有没取完的
@@ -1376,9 +1377,26 @@ function renderFolderHead(node) {
     ]);
   });
 
-  // 拖放：书签拖到这个文件夹上 = 移进去（追加到末尾）
+  // 目录自己也能拖：拖到另一个目录上 = 整棵搬进去（拖书签进来也是这条落点）
+  head.draggable = true;
+  head.addEventListener('dragstart', (e) => {
+    app.dragFolder = id;
+    app.dragKey = null; // 一次只拖一样东西，免得书签的 key 还挂着
+    head.classList.add('dragging');
+    try {
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', node.title || id);
+    } catch {}
+  });
+  head.addEventListener('dragend', () => {
+    app.dragFolder = null;
+    head.classList.remove('dragging');
+  });
+
+  // 拖放：书签或目录拖到这个文件夹上 = 移进去（追加到末尾）
   head.addEventListener('dragover', (e) => {
-    if (!app.dragKey) return;
+    if (!app.dragKey && !app.dragFolder) return;
+    if (app.dragFolder && (app.dragFolder === id || folderIsInside(id, app.dragFolder))) return; // 不能拖进自己/自己的子目录
     e.preventDefault();
     head.classList.add('drop');
   });
@@ -1464,7 +1482,38 @@ function childFolderCount(parentId) {
   return node && node.children ? node.children.length : 0;
 }
 
+/** id 是否落在 ancestor 这棵子树里（含自己）：拖目录时用来挡住"拖进自己" */
+function folderIsInside(id, ancestor) {
+  let cur = String(id ?? '');
+  const stop = String(ancestor ?? '');
+  let guard = 0;
+  while (cur && guard++ < 60) {
+    if (cur === stop) return true;
+    cur = (app.folderParent && app.folderParent.get(cur)) || '';
+  }
+  return false;
+}
+
 async function moveDragged(target) {
+  // 拖的是目录：整棵搬过去，别当成书签找行
+  const folderId = app.dragFolder;
+  if (folderId) {
+    app.dragFolder = null;
+    app.dragKey = null;
+    const parentId = String(target.parentId ?? '');
+    if (!parentId) return;
+    if (folderIsInside(parentId, folderId)) {
+      return toast('不能把目录拖进它自己或它的子目录', true);
+    }
+    try {
+      await send({ type: 'bookmarks:move', ids: [folderId], parentId, ...(target.index == null ? {} : { index: target.index }) });
+      await refreshAll();
+      toast('已移动目录');
+    } catch (e) {
+      toast(e.message, true);
+    }
+    return;
+  }
   const key = app.dragKey;
   app.dragKey = null;
   if (!key) return;

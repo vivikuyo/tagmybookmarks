@@ -472,6 +472,60 @@ if (api) {
     fail.push('勾选模式右键剪切/粘贴抛异常：' + e.message);
   }
 
+  // 目录也能拖：把一个目录拖到另一个目录上 = 整棵搬进去；拖进自己要被挡住
+  try {
+    const tick = () => new Promise((r) => setTimeout(r, 5));
+    const dTree = [{ id: '7', title: '书签栏', children: [
+      { id: '41', title: '甲', children: [] },
+      { id: '42', title: '乙', children: [] },
+    ] }];
+    const dRows = [{ id: '701', key: 'k701', url: 'https://d.example/', title: 'D', tags: [], parentId: '41', seq: 1 }];
+    const keep = { tree: app.foldersTree, rows: app.allRows, data: app.data, sel: new Set(app.selected) };
+    app.foldersTree = dTree;
+    app.allRows = dRows;
+    app.data = { items: dRows, counts: { all: 1 }, allTags: [] };
+    app.dirOpen = new Set(['41', '42']);
+    app.autoOpen = null;
+    app.selected.clear();
+    api.buildFolderIndex();
+    api.renderList();
+    const heads = api.listEl.querySelectorAll('.grp');
+    const ha = heads.find((h) => String(h.dataset.folder) === '41');
+    const hb = heads.find((h) => String(h.dataset.folder) === '42');
+    ok(!!ha && !!hb && ha.draggable === true, '目录组头是 draggable 的（以前只有书签行能拖）');
+    ha.dispatch('dragstart');
+    ok(app.dragFolder === '41' && app.dragKey === null, '拖目录时记的是 dragFolder，不混进书签的 dragKey');
+    sent.length = 0;
+    respond = (msg) => (msg.type === 'bookmarks:move'
+      ? { ok: true }
+      : { ok: true, items: dRows, total: dRows.length, tree: dTree, inboxId: '99', counts: { all: 1 }, allTags: [] });
+    hb.dispatch('drop');
+    await tick();
+    const mv = sent.find((m) => m.type === 'bookmarks:move');
+    ok(mv && String(mv.parentId) === '42' && mv.ids.length === 1 && String(mv.ids[0]) === '41',
+      `拖目录走 bookmarks:move 整棵搬（实际：${mv ? JSON.stringify(mv) : '没发请求'}）`);
+
+    // 拖进自己：不许发货，给提示
+    app.dragFolder = '41';
+    sent.length = 0;
+    ha.dispatch('drop');
+    await tick();
+    ok(!sent.some((m) => m.type === 'bookmarks:move') && /自己|子目录/.test(api.toastEl.textContent),
+      `把目录拖进自己会被挡住并说明原因（实际提示：${api.toastEl.textContent}）`);
+
+    app.foldersTree = keep.tree;
+    app.allRows = keep.rows;
+    app.data = keep.data;
+    app.selected = keep.sel;
+    app.dragFolder = null;
+    respond = () => ({ ok: true });
+    app.dirOpen = new Set(['1', '2', '3', '5']);
+    api.buildFolderIndex();
+    api.renderList();
+  } catch (e) {
+    fail.push('目录拖放抛异常：' + e.message);
+  }
+
   // 先把操作带的大致结构搭出来（桩里没有 HTML 解析，得手工建按钮）
   const floatEl2 = doc.querySelector('#bulkFloat');
   floatEl2.className = 'bulk-float';

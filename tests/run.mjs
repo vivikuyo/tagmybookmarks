@@ -2438,6 +2438,10 @@ ok(cssSrc.includes('.tagchip .chip-name') && cssSrc.includes('max-width: 220px')
   const bg2 = readFileSync(new URL('../background.js', import.meta.url), 'utf8');
   ok(bg2.includes("if (mode === 'copy') {\n      // 复制书签（标题带标签后缀，粘出来标签就在）"), 'T193v 剪切粘贴不会先复制一份再挪（否则粘出来是双份）');
   ok(pj.includes("await send({ type: 'folder:create', parentId: String(node.id), title })") || pj.includes("type: 'folder:create'"), 'T193p 新建子文件夹沿用后台 folder:create');
+  ok(pj.includes('dragFolder: null,') && pj.includes('head.draggable = true;') && pj.includes("head.addEventListener('dragstart', (e) => {"), 'T193x 目录组头自己也能拖（以前只有书签行 draggable）');
+  ok(pj.includes('function folderIsInside(id, ancestor)') && pj.includes('不能把目录拖进它自己或它的子目录'), 'T193y 拖目录时挡住「拖进自己 / 自己的子目录」，并说明原因');
+  ok(pj.includes("if (folderId) {") && pj.includes("await send({ type: 'bookmarks:move', ids: [folderId], parentId"), 'T193z 拖目录走 bookmarks:move，整棵搬进目标目录');
+  ok(pc.includes('.grp.dragging { opacity: .45; }'), 'T193aa 拖目录时原位置变淡，看得出正在拖哪个');
   ok(pc.includes('.grp-new {') && pc.includes('.grp-new-name') && pc.includes('.grp-new-ok') && pc.includes('.grp-new-no'), 'T193q 就地新建那一行有样式，纯鼠标可点');
 }
 
