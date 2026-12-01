@@ -27,7 +27,7 @@
 
 <p align="center">
   <sub>左：侧边栏按标签查询　中：管理台概览与健康检查　右：书签双窗对照搬运（点图看大图）</sub><br />
-  <sub>当前版本 1.0.12 · 作者 vivikuyo · <a href="PRIVACY.md">隐私说明</a> · <a href="LICENSE">许可证</a></sub>
+  <sub>当前版本 1.0.13 · 作者 vivikuyo · <a href="PRIVACY.md">隐私说明</a> · <a href="LICENSE">许可证</a></sub>
 </p>
 
 ---
@@ -47,7 +47,7 @@
 
 能从商店装的，直接点开头的两个商店链接，装完随浏览器自动更新。要装还没上架的版本，或想自己核对代码，按下面五步手动加载。
 
-1. 从 Releases 页面下载 `TagMyBookmarks-1.0.12.zip`，解压，得到一个包含 `manifest.json` 的文件夹。
+1. 从 Releases 页面下载 `TagMyBookmarks-1.0.13.zip`，解压，得到一个包含 `manifest.json` 的文件夹。
 2. 打开 `chrome://extensions`。
 3. 在右上角开启「开发者模式」。
 4. 点击「加载已解压的扩展程序」，选择该文件夹。
