@@ -672,6 +672,16 @@ for (const f of ['space/space.js', 'space/tags.js', 'space/overview.js', 'sidepa
     'T46v 后台页面里不写死版本号');
 }
 
+// T46w：弹窗里手动输入标签后，焦点仍在框上，再点一下也要能弹出候选
+// 只绑 focus 的写法会漏：focus 不会二次触发，表现为「点了没反应」
+{
+  const pu = readFileSync(new URL('../popup/popup.js', import.meta.url), 'utf8');
+  ok(/tagInput\.addEventListener\('click',\s*\(\)\s*=>\s*\{\s*if \(tagMenuEl\.hidden\) openTagMenu\(\);/.test(pu),
+    'T46w 弹窗标签框点击可重开候选（焦点还在框上时 focus 不触发）');
+  ok(/tagInput\.addEventListener\('mouseenter',\s*\(\)\s*=>\s*\{\s*if \(tagMenuEl\.hidden && document\.activeElement === tagInput\)/.test(pu),
+    'T46x 弹窗标签框鼠标移回也能重开候选');
+}
+
 // T46c：行密度三档（侧边栏），标签不做截断
 {
   const html = readFileSync(new URL('../sidepanel/panel.html', import.meta.url), 'utf8');

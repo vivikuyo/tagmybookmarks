@@ -861,6 +861,14 @@ tagInput.addEventListener('input', () => {
 
 if (tagMenuEl) {
   tagInput.addEventListener('focus', openTagMenu);
+  // 手动输入完标签后焦点还在框里，再点一下不会触发 focus，候选就打不开了。
+  // 补 click 与 mouseenter 两条重开路径（侧栏 tagInput 也是这么处理的）。
+  tagInput.addEventListener('click', () => {
+    if (tagMenuEl.hidden) openTagMenu();
+  });
+  tagInput.addEventListener('mouseenter', () => {
+    if (tagMenuEl.hidden && document.activeElement === tagInput) openTagMenu();
+  });
   tagMenuEl.addEventListener('mousedown', (e) => e.preventDefault());
   tagInput.addEventListener('blur', () => setTimeout(() => {
     const a = document.activeElement;
