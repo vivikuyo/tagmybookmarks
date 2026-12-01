@@ -661,6 +661,15 @@ for (const f of ['space/space.js', 'space/tags.js', 'space/overview.js', 'sidepa
     'T46r 退出时长在管理台单独成块，有自己的保存按钮');
   ok(/\$\('#privIdleSave'\)/.test(adm) && /savePrivacy\(\{ idleMinutes: min \}\)/.test(adm),
     'T46s 保存时长只提交 idleMinutes，不连带重写三个入口名');
+
+  // 后台标题后的版本号必须从 manifest 读：写死在页面里，发版就会忘
+  ok(/<h1>TagMyBookmarks<span id="appVer"/.test(spaceHtml),
+    'T46t 后台标题后留了版本号槽');
+  const spaceJs = readFileSync(new URL('../space/space.js', import.meta.url), 'utf8');
+  ok(/chrome\.runtime\.getManifest\(\)/.test(spaceJs) && /paintVersion\(\);/.test(spaceJs),
+    'T46u 版本号取自 manifest，发版只改 manifest.json');
+  ok(!/\d+\.\d+\.\d+/.test(spaceHtml.replace(/<[^>]+>/g, ' ')),
+    'T46v 后台页面里不写死版本号');
 }
 
 // T46c：行密度三档（侧边栏），标签不做截断
@@ -2071,7 +2080,7 @@ ok(cssSrc.includes('.tagchip .chip-name') && cssSrc.includes('max-width: 220px')
   const sp2 = readFileSync(new URL('../space/space.html', import.meta.url), 'utf8');
   ok(pu.includes('<span class="brand">Tag<span>MyBookmarks</span></span>'), 'T182a 弹窗标题是 TagMyBookmarks');
   ok(ph.includes('<div class="brand">Tag<span>MyBookmarks</span></div>'), 'T182b 侧边栏标题是 TagMyBookmarks');
-  ok(sp2.includes('<h1>TagMyBookmarks</h1>'), 'T182c 管理台标题是 TagMyBookmarks');
+  ok(sp2.includes('<h1>TagMyBookmarks<span id="appVer"'), 'T182c 管理台标题是 TagMyBookmarks，后面跟版本号槽');
 }
 
 // T183：查询分成两格 + 打标签输入框弹出已有标签

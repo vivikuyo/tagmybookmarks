@@ -6,6 +6,27 @@ import { init as initBookmarks, refreshView as refreshBookmarks } from './bookma
 const $ = (sel) => document.querySelector(sel);
 const CATS = ['colors', 'prefs', 'aliases'];
 
+// 标题后的版本号：现从 manifest 读，发版只改 manifest.json，这里不用动
+function paintVersion() {
+  const el = $('#appVer');
+  let v = '';
+  try {
+    v = String((chrome.runtime.getManifest() || {}).version || '');
+  } catch {
+    v = '';
+  }
+  if (!el) return v;
+  if (!v) {
+    el.hidden = true;
+    return v;
+  }
+  el.textContent = 'v' + v;
+  el.title = '当前版本 ' + v;
+  document.title = `TagMyBookmarks ${v} · 配置`;
+  return v;
+}
+paintVersion();
+
 const toastEl = $('#toast');
 let toastTimer = null;
 function toast(text, isErr = false) {
