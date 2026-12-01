@@ -472,6 +472,62 @@ if (api) {
     fail.push('勾选模式右键剪切/粘贴抛异常：' + e.message);
   }
 
+  // 勾了上级又取消下级：取消的那枝真的不算，父目录本身也不整棵搬
+  try {
+    const tick = () => new Promise((r) => setTimeout(r, 5));
+    app.group = 'dir';
+    app.dirOpen = new Set(['1', '2', '3', '5']);
+    app.autoOpen = null;
+    app.selected.clear();
+    app.allRows = rows;
+    app.data = { items: rows, counts: { all: 2 }, allTags: [] };
+    app.foldersTree = tree;
+    api.buildFolderIndex();
+    api.renderList();
+    let heads = api.listEl.querySelectorAll('.grp');
+    const hF = heads.find((h) => String(h.dataset.folder) === '2');
+    const hG = heads.find((h) => String(h.dataset.folder) === '3');
+    // 勾上级 F（连带 G 与两条书签），再把 G 取消
+    const cbF = hF.querySelector('.grp-cb');
+    cbF.checked = true;
+    cbF.dispatch('change');
+    const cbG = hG.querySelector('.grp-cb');
+    cbG.checked = false;
+    cbG.dispatch('change');
+    ok(app.selected.has('f:2') && !app.selected.has('f:3') && !app.selected.has('d:102'),
+      `取消下级后，G 与它里面的书签真的从选中集里出去了（选中：${[...app.selected].join(',')}）`);
+
+    heads = api.listEl.querySelectorAll('.grp');
+    heads.find((h) => String(h.dataset.folder) === '2').dispatch('contextmenu', { clientX: 5, clientY: 5 });
+    await tick();
+    const labels = doc.querySelectorAll('.ctx-menu button').map((b) => b.textContent);
+    const cut = doc.querySelectorAll('.ctx-menu button').find((b) => /^剪切/.test(b.textContent));
+    ok(cut && cut.textContent.includes('1 条书签') && !cut.textContent.includes('目录'),
+      `只勾中 F 自己的书签时，剪切的是 1 条书签、不整棵搬 F（实际：${cut && cut.textContent}）`);
+    sent.length = 0;
+    respond = (msg) => (msg.type === 'bookmarks:paste'
+      ? { ok: true, copied: 1, moved: 0 }
+      : { ok: true, items: rows, total: rows.length, tree, inboxId: '99', counts: { all: 2 }, allTags: [] });
+    doc.querySelectorAll('.ctx-menu button').find((b) => /^复制/.test(b.textContent)).dispatch('click');
+    const hG2 = api.listEl.querySelectorAll('.grp').find((h) => String(h.dataset.folder) === '3');
+    hG2.dispatch('contextmenu', { clientX: 5, clientY: 5 });
+    await tick();
+    const paste = doc.querySelectorAll('.ctx-menu button').find((b) => b.textContent === '粘贴到这里');
+    paste.dispatch('click');
+    await tick();
+    await tick();
+    const pasteMsg = sent.find((m) => m.type === 'bookmarks:paste');
+    ok(pasteMsg && pasteMsg.clip.bookmarks.length === 1 && String(pasteMsg.clip.bookmarks[0]) === '101'
+      && pasteMsg.clip.folders.length === 0,
+      `复制出来的剪贴板只有 1 条书签、没有整棵目录（实际：${pasteMsg ? JSON.stringify(pasteMsg.clip) : '没发请求'}）`);
+
+    respond = () => ({ ok: true });
+    app.selected.clear();
+    api.renderList();
+  } catch (e) {
+    fail.push('取消下级勾选的语义抛异常：' + e.message);
+  }
+
   // 目录也能拖：把一个目录拖到另一个目录上 = 整棵搬进去；拖进自己要被挡住
   try {
     const tick = () => new Promise((r) => setTimeout(r, 5));

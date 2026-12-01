@@ -2125,56 +2125,75 @@ function setBranchSelected(id, on) {
 }
 
 /**
- * 最上层被勾选的目录：子目录已经随父目录一起搬，不再单独发。
- * 删除时若把父子目录都发过去，后台会重复搬同一棵子树。
+ * 勾选的最小动作集（删除 / 剪切 / 复制共用）。
+ *
+ * 规则：
+ * - 整枝都勾着的目录 → 整棵发出去（子目录、书签都跟着走），不再往里拆；
+ * - 只勾了「一半」的目录（比如勾了上级又取消了几个下级）→ 这个目录本身不发，
+ *   往下只看真正勾中的子目录和直属书签。取消下级勾选因此真的生效；
+ * - 没勾的目录整枝跳过，但它的子目录里若有勾中的，照样能取到；
+ * - 书签行只发一遍：allInstances=false 时同一网址只取代表的那一条（复制/剪切不会粘出副本），
+ *   true 时取全部位置（删除要把各处都移进回收站）。
  */
-function selectedTopFolders() {
-  const sel = selectedFolderIds();
-  const set = new Set(sel);
-  return sel.filter((fid) => {
-    let p = app.folderParent && app.folderParent.get(fid);
+function resolveTargets(opts = {}) {
+  const allInstances = !!opts.allInstances;
+  const folders = [];
+  const bookmarks = [];
+  const seenUrl = new Set();
+  const seenRows = new Set();
+  const full = (fid) => branchKeys(fid).every((k) => app.selected.has(k));
+
+  const pushRows = (rows) => {
+    for (const r of rows || []) {
+      const k = rowKey(r);
+      if (seenRows.has(k) || !app.selected.has(k)) continue;
+      seenRows.add(k);
+      const ids = nodeIdsOf(r);
+      if (!ids.length) continue;
+      if (allInstances) { bookmarks.push(...ids); continue; }
+      if (r.url && seenUrl.has(r.url)) continue;
+      if (r.url) seenUrl.add(r.url);
+      bookmarks.push(ids[0]);
+    }
+  };
+
+  const visit = (fid) => {
+    if (full(fid)) {
+      folders.push(fid);
+      for (const k of (app.subtreeKeys && app.subtreeKeys.get(fid)) || []) seenRows.add(k);
+      return;
+    }
+    const node = app.folderById && app.folderById.get(String(fid));
+    for (const c of (node && node.children) || []) {
+      const cid = String(c.id);
+      if (app.selected.has(folderKey(cid))) visit(cid);
+    }
+    pushRows((app.rowsByParent && app.rowsByParent.get(String(fid))) || []);
+  };
+
+  // 从「没有上级也勾着」的目录起算；子目录由 visit 自己往下走，避免同一枝被搬两次
+  for (const fid of selectedFolderIds()) {
+    let p = app.folderParent && app.folderParent.get(String(fid));
     let guard = 0;
+    let hasSelAncestor = false;
     while (p && guard++ < 60) {
-      if (set.has(String(p))) return false;
+      if (app.selected.has(folderKey(p))) { hasSelAncestor = true; break; }
       p = app.folderParent.get(p);
     }
-    return true;
-  });
+    if (!hasSelAncestor) visit(fid);
+  }
+  pushRows(selectedItems());
+  return { folders, bookmarks };
 }
 
-/** 删除的最小集：最上层目录 + 不落在这些目录里的书签（避免同一条被搬两次） */
+/** 删除的最小集：整枝勾中的目录 + 其余勾中的书签（每条都算全部位置） */
 function deletableTargets() {
-  const folders = selectedTopFolders();
-  const covered = new Set();
-  for (const fid of folders) {
-    for (const k of (app.subtreeKeys && app.subtreeKeys.get(fid)) || []) covered.add(k);
-  }
-  const bookmarks = selectedItems()
-    .filter((i) => !covered.has(rowKey(i)))
-    .flatMap((i) => nodeIdsOf(i));
-  return { folders, bookmarks };
+  return resolveTargets({ allInstances: true });
 }
 
-/**
- * 放进剪贴板的最小集：最上层目录（整枝跟着走）+ 不落在这些目录里的书签。
- * 同一网址勾在多行时只取第一条，否则粘过去会凭空多出几个副本。
- */
+/** 放进剪贴板的最小集：同一网址勾在多行时只取第一条，否则粘过去会凭空多出副本 */
 function clipTargets() {
-  const folders = selectedTopFolders();
-  const covered = new Set();
-  for (const fid of folders) {
-    for (const k of (app.subtreeKeys && app.subtreeKeys.get(fid)) || []) covered.add(k);
-  }
-  const seenUrl = new Set();
-  const bookmarks = [];
-  for (const i of selectedItems()) {
-    if (covered.has(rowKey(i))) continue;
-    if (i.url && seenUrl.has(i.url)) continue;
-    if (i.url) seenUrl.add(i.url);
-    const id = nodeIdsOf(i)[0];
-    if (id) bookmarks.push(id);
-  }
-  return { folders, bookmarks };
+  return resolveTargets();
 }
 
 /**

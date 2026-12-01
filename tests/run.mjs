@@ -2229,7 +2229,7 @@ ok(cssSrc.includes('.tagchip .chip-name') && cssSrc.includes('max-width: 220px')
   ok(pc.includes('.grp-cb {'), 'T177g 勾选框有独立样式');
   ok(pj.includes('const folderKey = (id) => `f:${String(id ?? \'\')}`;'), 'T177h 目录用 f:<id> 单独记选中态，不和书签的行键混用');
   ok(pj.includes('function selectedFolderIds()') && pj.includes("startsWith('f:')"), 'T177i 取选中目录时把目录和书签分开');
-  ok(pj.includes('function selectedTopFolders()') && pj.includes('const { folders, bookmarks } = deletableTargets();'), 'T177j 删除发最小集：最上层目录 + 不落在目录里的书签，避免同一枝被搬两次');
+  ok(pj.includes('function resolveTargets(opts = {})') && pj.includes('const { folders, bookmarks } = deletableTargets();'), 'T177j 删除发最小集：整枝勾中的目录 + 其余勾中的书签，避免同一枝被搬两次');
   ok(pc.includes('.grp.on {'), 'T177k 勾中的目录行整行着色');
   ok(pj.includes("'选中的都是空目录：没有可加标签的书签'") && pj.includes("'选中的都是空目录：没有可摘标签的书签'"), 'T177l 只勾空目录时点标签操作有明确提示，不是没反应');
   ok(pj.includes('async function reloadRows()') && pj.includes('await reloadRows();'), 'T177m 打标签/删除后丢掉全库快照重取，标签才会立刻出现在书签行上');
@@ -2426,7 +2426,7 @@ ok(cssSrc.includes('.tagchip .chip-name') && cssSrc.includes('max-width: 220px')
   ok(pj.includes("const one = ids.slice(0, 1);") && pj.includes("const t = ctxTargets(rowKey(item), { bookmarks: one });"), 'T193i 书签行右键：没勾选时复制/剪切只取代表那一条，勾了就是整份勾选');
   ok(pj.includes("{ label: ctxLabel('复制', t), run: () => copyTarget(t) }") && pj.includes("{ label: ctxLabel('剪切', t), run: () => cutTarget(t) }") && pj.includes("{ label: '复制网址', run: () => copyUrl(item.url) }"), 'T193j 书签行右键有复制、剪切、复制网址');
   ok(pj.includes('function ctxTargets(hitKey, single)') && pj.includes('app.selected.size > 1 && app.selected.has(String(hitKey))'), 'T193r 勾选模式下右键勾中的行，作用对象是整份勾选（和资源管理器一致）');
-  ok(pj.includes('function clipTargets()') && pj.includes('if (i.url && seenUrl.has(i.url)) continue;'), 'T193s 勾选多条进剪贴板时同一网址只留一条，粘过去不会凭空多副本');
+  ok(pj.includes('function clipTargets()') && pj.includes('if (r.url && seenUrl.has(r.url)) continue;'), 'T193s 勾选多条进剪贴板时同一网址只留一条，粘过去不会凭空多副本');
   ok(pj.includes('function clipSummary(t)') && pj.includes('个目录（含 ${inner} 个子目录）'), 'T193t 菜单直接写清楚搬什么：目录带「含 N 个子目录」，书签报条数');
   ok(pj.includes('function ctxCoveredItem(t, modal)') && pj.includes('随上级一起移动'), 'T193w 勾了父目录时，菜单开头点明有几个子目录已随它一起走（否则看着像只认了 1 个）');
   ok(pj.includes("const t = ctxTargets(rowKey(item), { bookmarks: one });") && pj.includes('run: () => (t.multi ? deleteNow(t.folders, t.bookmarks) : deleteNow([], ids))'), 'T193u 勾选多条时右键删除删的是整份勾选，不是光标那一条');
@@ -2442,6 +2442,9 @@ ok(cssSrc.includes('.tagchip .chip-name') && cssSrc.includes('max-width: 220px')
   ok(pj.includes('function folderIsInside(id, ancestor)') && pj.includes('不能把目录拖进它自己或它的子目录'), 'T193y 拖目录时挡住「拖进自己 / 自己的子目录」，并说明原因');
   ok(pj.includes("if (folderId) {") && pj.includes("await send({ type: 'bookmarks:move', ids: [folderId], parentId"), 'T193z 拖目录走 bookmarks:move，整棵搬进目标目录');
   ok(pc.includes('.grp.dragging { opacity: .45; }'), 'T193aa 拖目录时原位置变淡，看得出正在拖哪个');
+  ok(pj.includes('const full = (fid) => branchKeys(fid).every((k) => app.selected.has(k));') && pj.includes('if (full(fid)) {'), 'T193ab 整枝都勾着的目录才整棵发出去；勾了一半的目录本身不发');
+  ok(pj.includes('if (app.selected.has(folderKey(cid))) visit(cid);') && pj.includes('pushRows((app.rowsByParent && app.rowsByParent.get(String(fid))) || []);'), 'T193ac 取消下级真的生效：只往下取勾中的子目录和直属书签，取消的那枝跳过');
+  ok(pj.includes('function deletableTargets() {') && pj.includes('return resolveTargets({ allInstances: true });') && pj.includes('return resolveTargets();'), 'T193ad 删除算全部位置、复制剪切只取代表那一条，共用同一套勾选解析');
   ok(pc.includes('.grp-new {') && pc.includes('.grp-new-name') && pc.includes('.grp-new-ok') && pc.includes('.grp-new-no'), 'T193q 就地新建那一行有样式，纯鼠标可点');
 }
 
