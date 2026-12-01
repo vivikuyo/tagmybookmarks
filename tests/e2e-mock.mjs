@@ -940,6 +940,22 @@ if (srcId) {
   ok(!lockedTags.tags.some((t) => t.tag === 'Vue'), 'E202 侧边栏 state 不含隐私标签');
   ok(lockedTags.privacy && lockedTags.privacy.fakes && lockedTags.privacy.fakes.length === 3, 'E203 侧边栏仍拿到三个伪装入口');
   ok(lockedTags.privacy && !lockedTags.privacy.tags, 'E204 侧边栏 state 不回传隐私名单');
+  // 伪装按钮颜色：可逐个设，调色板序号与十六进制都认，非法值拒绝
+  await call({ type: 'privacy:set', fakes: [
+    { name: '阅读', count: 4, color: '3' },
+    { name: '收藏', count: 7, color: '#2F9E63' },
+    { name: '稍后', count: 2, color: '' },
+  ] });
+  const fakesColored = (await call({ type: 'state' })).privacy.fakes;
+  ok(fakesColored[0].color === '3', 'E203a 调色板序号原样保存，侧栏自己换算成色');
+  ok(fakesColored[1].color === '#2f9e63', 'E203b 十六进制统一小写');
+  ok(fakesColored[2].color === '', 'E203c 空值表示按名字自动取色');
+  const badColor = await call({ type: 'privacy:set', fakes: [
+    { name: '阅读', count: 4, color: '紫红' },
+    { name: '收藏', count: 7 },
+    { name: '稍后', count: 2 },
+  ] });
+  ok(!!badColor.error && /颜色不合法/.test(badColor.error), 'E203d 非法颜色被拒绝：' + badColor.error);
   const lockedQ = await call({ type: 'query', expr: '前端' });
   eq(lockedQ.total, before.total - vueCount, 'E205 隐私标签命中的书签在侧边栏消失');
   ok(!(lockedQ.related || []).some((t) => t.tag === 'Vue'), 'E206 相关标签也不含隐私标签');

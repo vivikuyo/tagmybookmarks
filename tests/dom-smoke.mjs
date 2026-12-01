@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { colorFor } from '../lib/palette.js';
+import { colorFor, resolveColorValue } from '../lib/palette.js';
 import { insertTag, quoteTag, hasTag } from '../lib/query.js';
 import { splitTagInput, normalizeTagOrNull, tagKey } from '../lib/title.js';
 
@@ -335,7 +335,7 @@ const win = {
 const factory = new Function(
   'document', 'window', 'chrome', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame',
   'ResizeObserver', 'navigator', 'setTimeout', 'clearTimeout',
-  'colorFor', 'insertTag', 'quoteTag', 'hasTag', 'splitTagInput', 'normalizeTagOrNull', 'tagKey',
+  'colorFor', 'resolveColorValue', 'insertTag', 'quoteTag', 'hasTag', 'splitTagInput', 'normalizeTagOrNull', 'tagKey',
   src + tail,
 );
 
@@ -353,7 +353,7 @@ try {
     class { observe() {} disconnect() {} unobserve() {} },
     { userAgent: 'node', language: 'zh-CN', clipboard: { writeText: async () => {} } },
     fakeSetTimeout, fakeClearTimeout,
-    colorFor, insertTag, quoteTag, hasTag, splitTagInput, normalizeTagOrNull, tagKey,
+    colorFor, resolveColorValue, insertTag, quoteTag, hasTag, splitTagInput, normalizeTagOrNull, tagKey,
   );
   ok(!!api && !!api.app, '面板脚本能整体载入（顶层没有未定义变量/空引用）');
 } catch (e) {
@@ -614,6 +614,37 @@ if (api) {
     ok(/已为 \d+ 条书签加标签/.test(api.toastEl.textContent), '成功提示照常显示：' + api.toastEl.textContent);
   } catch (e) {
     fail.push('回车加标签链路抛异常：' + e.message);
+  }
+}
+
+// ---------------------------------------------------------------- 伪装按钮的颜色
+
+if (api) {
+  try {
+    const app = api.app;
+    app.privView = false;
+    app.filterText = '';
+    app.colors = {};
+    app.fakes = [
+      { name: '阅读', count: 4, color: '#2f9e63' },
+      { name: '收藏', count: 7, color: '' },
+      { name: '稍后', count: 2, color: '3' },
+    ];
+    app.data = { items: [], counts: {}, allTags: [{ tag: 'Book', count: 3 }], related: [], queryTags: [] };
+    api.qEl.value = '';
+    api.qTextEl.value = '';
+    api.renderCloud();
+
+    const chips = api.cloudEl.children.filter((el) => el.classList && el.classList.contains('tag'));
+    const byText = (name) => chips.find((c) => c.children.some((k) => k.textContent === name));
+    const read = byText('阅读');
+    ok(!!read && read.style.color === '#2f9e63', '设了色的伪装按钮用配置的颜色：' + (read && read.style.color));
+    const later = byText('稍后');
+    ok(!!later && later.style.color === '#c9a227', '调色板序号也能换算成色：' + (later && later.style.color));
+    const saved = byText('收藏');
+    ok(!!saved && saved.style.color === colorFor('收藏', {}), '没设色的仍按名字自动取色：' + (saved && saved.style.color));
+  } catch (e) {
+    fail.push('伪装按钮颜色渲染抛异常：' + e.message);
   }
 }
 

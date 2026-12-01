@@ -24,6 +24,7 @@ import {
   PATH_SEP,
 } from './lib/index.js';
 import { parse as parseQuery, evaluate, relatedTags, collectQueryTags, collectQueryDirs } from './lib/query.js';
+import { resolveColorValue } from './lib/palette.js';
 import {
   OTHER_BOOKMARKS_ID,
   CONFIG_DIR_NAME,
@@ -960,7 +961,11 @@ function fakeEntryList() {
   for (let i = 1; i <= 3; i++) {
     const name = String(config.prefs[`fakeName${i}`] || '').trim();
     const num = Number(config.prefs[`fakeCount${i}`]);
-    out.push({ name, count: Number.isFinite(num) ? Math.max(0, Math.round(num)) : 0 });
+    out.push({
+      name,
+      count: Number.isFinite(num) ? Math.max(0, Math.round(num)) : 0,
+      color: String(config.prefs[`fakeColor${i}`] || '').trim(),
+    });
   }
   return out;
 }
@@ -1568,8 +1573,16 @@ async function handle(msg) {
         let count = Number(item.count);
         if (!Number.isFinite(count)) count = 0;
         count = Math.min(9999, Math.max(0, Math.round(count)));
+        let color = String(item.color == null ? '' : item.color).trim();
+        if (color) {
+          const hex = resolveColorValue(color);
+          if (!hex) throw new Error(`第 ${i} 个伪装按钮的颜色不合法：${color}`);
+          // 调色板序号原样存序号（与颜色配置同口径），十六进制统一小写
+          color = /^#/.test(color) ? hex.toLowerCase() : String(Number(color));
+        }
         patch[`fakeName${i}`] = name;
         patch[`fakeCount${i}`] = String(count);
+        patch[`fakeColor${i}`] = color;
       }
     }
 

@@ -1046,6 +1046,16 @@ input.input, select.input { min-height: 28px; border-radius: 8px; box-sizing: bo
 .priv-fake .idx { color: var(--text-dim); font-size: 11px; width: 16px; }
 .priv-fake input.name { width: 120px; }
 .priv-fake input.count { width: 56px; }
+/* 伪装按钮的色块：实色 = 已设，斜纹 = 自动按名字取色 */
+.priv-fake .fake-color {
+  width: 20px; height: 20px; padding: 0; flex: 0 0 auto;
+  border: 1px solid var(--line); border-radius: 50%;
+  cursor: pointer; background: transparent;
+}
+.priv-fake .fake-color.auto {
+  background-image: repeating-linear-gradient(45deg, var(--line) 0 2px, transparent 2px 5px);
+}
+.priv-fake .fake-color:hover { border-color: var(--accent, #3b63d8); }
 .priv-tag-chip .c { font-size: 11px; color: var(--text-dim); }
 /* 隐私标签输入：候选浮层照侧边栏「打标签」候选框，不用浏览器原生 datalist */
 .priv-tag-field { position: relative; flex: 1 1 220px; min-width: 180px; max-width: 360px; }

@@ -1,5 +1,5 @@
 // 标签管理视图：全量标签表 + 批量重命名/合并/删除 + 颜色 + 撤销
-import { PALETTE, colorFor, isExplicitColor } from '../lib/palette.js';
+import { PALETTE, colorFor, isExplicitColor, resolveColorValue } from '../lib/palette.js';
 import { escapeTag, quoteTag } from '../lib/query.js';
 import { PATH_SEP } from '../lib/index.js';
 
@@ -213,7 +213,8 @@ function updateBulkBar() {
 
 // ------------------------------------------------------------ 颜色弹层
 
-function openPalette(tag, anchor) {
+/** 往 #pop 里铺调色板；选完关闭并回调。clearText 是「恢复默认」那颗按钮的文案 */
+function fillPalettePop(onPick, clearText) {
   const pop = $('#pop');
   pop.textContent = '';
   pop.hidden = false;
@@ -227,7 +228,7 @@ function openPalette(tag, anchor) {
     b.title = p.name || p.hex;
     b.addEventListener('click', async () => {
       pop.hidden = true;
-      await setColor(tag, String(i));
+      await onPick(String(i));
     });
     grid.append(b);
   });
@@ -251,7 +252,7 @@ function openPalette(tag, anchor) {
       return;
     }
     pop.hidden = true;
-    await setColor(tag, v.toLowerCase());
+    await onPick(v.toLowerCase());
   });
   hex.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') hexGo.click();
@@ -259,19 +260,36 @@ function openPalette(tag, anchor) {
 
   const clear = document.createElement('button');
   clear.className = 'btn ghost small';
-  clear.textContent = '恢复默认色';
+  clear.textContent = clearText;
   clear.addEventListener('click', async () => {
     pop.hidden = true;
-    await setColor(tag, '');
+    await onPick('');
   });
   foot.append(hex, hexGo, clear);
 
   pop.append(grid, foot);
+}
 
+function placePalettePop(anchor) {
+  const pop = $('#pop');
   const rect = anchor.getBoundingClientRect();
   pop.style.left = Math.min(rect.left, window.innerWidth - 220) + 'px';
   pop.style.top = rect.bottom + 6 + 'px';
 }
+
+function openPalette(tag, anchor) {
+  fillPalettePop((v) => setColor(tag, v), '恢复默认色');
+  placePalettePop(anchor);
+}
+
+// 点空白处收起调色板：没有这段，换了颜色点别处弹层会一直挂着
+document.addEventListener('click', (e) => {
+  const pop = $('#pop');
+  if (!pop || pop.hidden) return;
+  const t = e.target;
+  if (t && t.closest && (t.closest('#pop') || t.closest('.fake-color'))) return;
+  pop.hidden = true;
+});
 
 async function setColor(tag, value) {
   try {
@@ -1080,7 +1098,15 @@ function renderPrivacy() {
       count.min = '0';
       count.max = '9999';
       count.value = String(f.count || 0);
-      row.append(idx, name, count);
+      const sw = document.createElement('button');
+      sw.type = 'button';
+      sw.className = 'fake-color';
+      paintFakeSwatch(sw, f.color || '');
+      sw.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openFakePalette(sw, i);
+      });
+      row.append(idx, name, count, sw);
       fakeBox.append(row);
     }
   }
@@ -1283,17 +1309,50 @@ function bindPrivacy() {
     });
   }
 
+// 伪装按钮的色块：没设色时画斜纹表示「自动」，设了就把实色铺上
+function paintFakeSwatch(btn, color) {
+  const hex = resolveColorValue(color);
+  btn.dataset.color = color || '';
+  btn.classList.toggle('auto', !hex);
+  btn.style.background = hex || '';
+  btn.title = hex ? `按钮颜色 ${hex}` : '按钮颜色：自动（按名字取色）';
+}
+
+/** 读回三行输入；slot/color 用来把某一行的颜色替换成刚选的值 */
+function fakeRowValues(slot, color) {
+  const names = [...document.querySelectorAll('.fake-name')].map((x) => x.value.trim());
+  const counts = [...document.querySelectorAll('.fake-count')].map((x) => Number(x.value) || 0);
+  const colors = [...document.querySelectorAll('.fake-color')].map((x) => x.dataset.color || '');
+  if (slot != null) colors[slot] = color == null ? '' : String(color);
+  return { names, counts, colors };
+}
+
+function buildFakes(v) {
+  return v.names.map((name, i) => ({ name, count: v.counts[i], color: v.colors[i] }));
+}
+
+function openFakePalette(swatch, slot) {
+  fillPalettePop(async (value) => {
+    const v = fakeRowValues(slot, value);
+    if (v.names.some((n) => !n)) {
+      toast('先填满三个伪装按钮的名字，再设颜色', true);
+      return;
+    }
+    paintFakeSwatch(swatch, value);
+    await savePrivacy({ fakes: buildFakes(v) });
+  }, '自动取色');
+  placePalettePop(swatch);
+}
+
   const saveFakes = $('#privFakeSave');
   if (saveFakes) {
     saveFakes.addEventListener('click', () => {
-      const names = [...document.querySelectorAll('.fake-name')].map((x) => x.value.trim());
-      const counts = [...document.querySelectorAll('.fake-count')].map((x) => Number(x.value) || 0);
-      if (names.some((n) => !n)) {
+      const v = fakeRowValues();
+      if (v.names.some((n) => !n)) {
         toast('三个伪装按钮都要填名字', true);
         return;
       }
-      const fakes = names.map((name, i) => ({ name, count: counts[i] }));
-      savePrivacy({ fakes });
+      savePrivacy({ fakes: buildFakes(v) });
     });
   }
 }

@@ -1,4 +1,4 @@
-import { colorFor } from '../lib/palette.js';
+import { colorFor, resolveColorValue } from '../lib/palette.js';
 import { insertTag, quoteTag, hasTag } from '../lib/query.js';
 import { splitTagInput, normalizeTagOrNull, tagKey } from '../lib/title.js';
 
@@ -652,7 +652,7 @@ function renderCloud() {
   const fakeItems =
     !app.privView && fullCloud && !needle && app.fakes.length === 3 && app.fakes.every((f) => f.name)
       ? app.fakes
-          .map((f, slot) => ({ tag: f.name, count: f.count, fake: true, slot }))
+          .map((f, slot) => ({ tag: f.name, count: f.count, color: f.color || '', fake: true, slot }))
           .sort((a, b) => String(a.tag).localeCompare(String(b.tag), 'zh'))
       : [];
 
@@ -663,7 +663,8 @@ function renderCloud() {
   shown.forEach((t) => {
     const btn = document.createElement('button');
     btn.className = 'tag' + (!t.fake && activeTags.has(t.tag.toLowerCase()) ? ' active' : '');
-    btn.style.color = colorFor(t.tag, app.colors);
+    // 伪装按钮可以单独设色（管理台配置）；没设就跟普通标签一样按名字取色
+    btn.style.color = (t.fake && resolveColorValue(t.color)) || colorFor(t.tag, app.colors);
     btn.title = `${t.tag} · ${t.count} 条\n点击 = 与（AND）  Shift = 或（OR）  Alt = 非（NOT）  双击 = 只看这个`;
 
     const name = document.createElement('span');
@@ -828,7 +829,8 @@ function renderDirPane(enabled) {
   shown.forEach((t) => {
     const btn = document.createElement('button');
     btn.className = 'tag dir' + (activeDirs.has(t.key) ? ' active' : '');
-    btn.style.color = colorFor(t.tag, app.colors);
+    // 伪装按钮可以单独设色（管理台配置）；没设就跟普通标签一样按名字取色
+    btn.style.color = (t.fake && resolveColorValue(t.color)) || colorFor(t.tag, app.colors);
     btn.title = `${t.tag} · ${t.count} 条\n点击 = 与（AND，插入 @${t.tag}）  Shift = 或（OR）  Alt = 非（NOT）  双击 = 只看这个目录（@${t.tag}）`;
     const name = document.createElement('span');
     name.textContent = t.tag;

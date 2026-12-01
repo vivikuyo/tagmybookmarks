@@ -1746,6 +1746,10 @@ ok(cssSrc.includes('.tagchip .chip-name') && cssSrc.includes('max-width: 220px')
   'T150m 摘掉单个标签后重取全库快照（否则 chip 留在原地）');
   ok(/tags:add', ids: selectedIds\(\)[\s\S]{0,240}?await reloadRows\(\);/.test(pn),
   'T150n 输入框回车加标签后重取全库快照（曾提示成功但目录列表不动）');
+  ok(/fake: true, slot \}\)/.test(pn) || /color: f\.color/.test(pn),
+  'T150p 伪装按钮把配置里的颜色带进标签云');
+  ok(pn.includes('(t.fake && resolveColorValue(t.color)) || colorFor(t.tag, app.colors)'),
+  'T150q 伪装按钮优先用自己设的颜色，没设才按名字取色');
 }
 
 
