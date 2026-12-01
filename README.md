@@ -1,8 +1,37 @@
-# TagMyBookmarks
+<p align="center">
+  <img src="store/assets/promo-1400x560.png" alt="TagMyBookmarks：掌控书签，告别目录束缚，收藏随心，精准速查" width="820" />
+</p>
 
-给书签打标签，查询时按标签组合筛选，不必依赖书签存放在哪里。
+<h1 align="center">
+  <img src="store/assets/logo-300.png" alt="" width="30" valign="middle" /> TagMyBookmarks
+</h1>
 
-作者 vivikuyo。当前版本 1.0.12。安装包在 [Releases](https://github.com/vivikuyo/tagmybookmarks/releases) 页面下载。
+<p align="center">
+  给书签打标签，查询时按标签组合筛选，不必依赖书签存放在哪里。<br />
+  标签写在书签标题里，原文件夹照常使用，同一条书签可以同时属于多个标签。
+</p>
+
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/tagmybookmarks/ajlcpfianbdlfdjbnpgonkhbmfcjnodn"><b>Chrome 应用商店</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://microsoftedge.microsoft.com/addons/detail/tagmybookmarks/edgpbmeioceklmiaigblfplppneknjbi"><b>Edge 加载项商店</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/vivikuyo/tagmybookmarks/releases">下载 zip 手动加载</a>
+</p>
+
+<p align="center">
+  <a href="store/assets/screenshots/shot-1-sidebar.png"><img src="store/assets/screenshots/shot-1-sidebar.png" width="256" alt="侧边栏按标签查询" /></a>
+  <a href="store/assets/screenshots/shot-2-overview.png"><img src="store/assets/screenshots/shot-2-overview.png" width="256" alt="管理台概览与健康检查" /></a>
+  <a href="store/assets/screenshots/shot-3-dual.png"><img src="store/assets/screenshots/shot-3-dual.png" width="256" alt="管理台书签双窗" /></a>
+</p>
+
+<p align="center">
+  <sub>左：侧边栏按标签查询　中：管理台概览与健康检查　右：书签双窗对照搬运（点图看大图）</sub><br />
+  <sub>当前版本 1.0.12 · 作者 vivikuyo · <a href="PRIVACY.md">隐私说明</a> · <a href="LICENSE">许可证</a></sub>
+</p>
+
+---
+
 
 ## 一、解决的问题
 
@@ -16,6 +45,8 @@
 
 ## 二、安装
 
+能从商店装的，直接点开头的两个商店链接，装完随浏览器自动更新。要装还没上架的版本，或想自己核对代码，按下面五步手动加载。
+
 1. 从 Releases 页面下载 `TagMyBookmarks-1.0.12.zip`，解压，得到一个包含 `manifest.json` 的文件夹。
 2. 打开 `chrome://extensions`。
 3. 在右上角开启「开发者模式」。
@@ -26,7 +57,7 @@
 
 支持 Chrome、Edge、Vivaldi 等 Chromium 内核浏览器。
 
-Edge 用户在 `edge://extensions` 里做同样的操作；上架审核通过后可改为从 Edge 加载项商店直接安装。快捷键若与浏览器内置冲突，在 `edge://extensions/shortcuts` 里自行改绑。
+Edge 用户在 `edge://extensions` 里做同样的操作。快捷键若与浏览器内置冲突，在 `edge://extensions/shortcuts` 里自行改绑。
 
 Vivaldi 未提供侧边栏接口，侧边栏会以独立小窗口的形式打开。
 

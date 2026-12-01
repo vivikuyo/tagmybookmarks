@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microsoft Edge Add-ons listing — TagMyBookmarks</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0 auto; padding: 40px 20px 80px; max-width: 760px;
+    font: 16px/1.75 -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #1a1a1a; background: #fff;
+  }
+  h1 { font-size: 24px; margin: 0 0 8px; }
+  .meta { color: #666; font-size: 14px; margin: 0 0 24px; }
+  h2 { font-size: 17px; margin: 34px 0 10px; padding-top: 18px; border-top: 1px solid #eee; }
+  h2:first-of-type { border-top: 0; padding-top: 0; }
+  h3 { font-size: 15px; margin: 22px 0 6px; }
+  p, li { margin: 8px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 15px; }
+  th, td { border: 1px solid #ddd; padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f6f6f6; font-weight: 600; white-space: nowrap; }
+  pre {
+    margin: 10px 0; padding: 12px 14px; overflow-x: auto;
+    background: #f6f7f9; border: 1px solid #e6e8ec; border-radius: 6px;
+    font: 14px/1.7 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word;
+  }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; background: #f2f2f2; padding: 1px 4px; border-radius: 3px; }
+  .note { color: #666; font-size: 14px; }
+  a { color: #0b5fff; }
+  nav { margin: 0 0 26px; font-size: 14px; }
+  @media (prefers-color-scheme: dark) {
+    body { color: #e8e8e8; background: #1b1b1b; }
+    .meta, .note { color: #9a9a9a; }
+    h2 { border-top-color: #333; }
+    th, td { border-color: #3a3a3a; }
+    th { background: #262626; }
+    pre { background: #232323; border-color: #343434; }
+    code { background: #2c2c2c; }
+    a { color: #6ea8ff; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Microsoft Edge Add-ons listing</h1>
+<p class="meta">TagMyBookmarks 1.0.12 · 最后更新 2026-12-01 · <a href="index.html">返回首页</a> · <a href="chrome-store.html">Chrome 上架信息</a></p>
+
+<nav>
+  <a href="#basic">基本信息</a> ·
+  <a href="#desc-zh">详细描述（中）</a> ·
+  <a href="#desc-en">Details（英）</a> ·
+  <a href="#privacy">隐私声明</a> ·
+  <a href="#assets">商店素材</a> ·
+  <a href="#reviewer">给审核员的说明</a>
+</nav>
+
+<h2 id="basic">基本信息</h2>
+<table>
+  <tr><th>字段</th><th>内容</th></tr>
+  <tr><td>扩展名称</td><td>TagMyBookmarks（取自 manifest，只读）</td></tr>
+  <tr><td>简短说明 · 中文</td><td>书签标签化管理：布尔标签查询、相关标签收窄，标签写在标题里，随浏览器同步。</td></tr>
+  <tr><td>简短说明 · 英文</td><td>Tag-based bookmark manager: boolean tag queries, related-tag narrowing. Tags live in the bookmark title and sync with the browser.</td></tr>
+  <tr><td>类别</td><td>生产力 / Productivity</td></tr>
+  <tr><td>网站</td><td><a href="https://github.com/vivikuyo/tagmybookmarks">https://github.com/vivikuyo/tagmybookmarks</a></td></tr>
+  <tr><td>支持联系方式</td><td><a href="https://github.com/vivikuyo/tagmybookmarks/issues">https://github.com/vivikuyo/tagmybookmarks/issues</a></td></tr>
+  <tr><td>隐私政策 URL</td><td><a href="privacy.html">https://vivikuyo.github.io/tagmybookmarks/privacy.html</a></td></tr>
+  <tr><td>成人内容</td><td>否</td></tr>
+  <tr><td>定价</td><td>免费</td></tr>
+  <tr><td>市场</td><td>所有市场</td></tr>
+  <tr><td>语言</td><td>English (United States)、中文（中国）两份，各自独立填详情</td></tr>
+</table>
+<p class="note">简短说明取自 manifest 的 <code>description</code>，改文案要改 <code>_locales/&lt;语言&gt;/messages.json</code> 的 <code>appDesc</code>（上限 132 字符）再重新打包上传。</p>
+
+<h2 id="desc-zh">详细描述 · 中文</h2>
+<pre>书签收得多了，问题不在“存”，在“找”。文件夹只能给一条书签安排一个位置，可你真正记得的往往是“这条是给谁的、干什么用的”——那是标签能回答的问题。TagMyBookmarks 把标签直接写进书签标题末尾，因此标签跟着浏览器账号同步走，不依赖任何服务器。
+
+主要功能：
+
+一、标签写在标题里
+标签以 [#标签名] 的形式追加在书签标题末尾，原标题保留在标签之前。这意味着标签不是某个数据库里的私有字段，而是书签本身的一部分：浏览器自带书签管理器能看到，换浏览器、换电脑、导出 HTML 都带着走。标签支持颜色，颜色作为配置的一部分单独存放。
+
+二、侧边栏查询
+点击工具栏图标或在侧边栏打开面板，上方是两个查询框：左侧写标签和目录条件，支持布尔组合（与、或、排除），右侧搜标题和网址。中间是“相关标签”和“目录”两块，点一下即可把条件加进查询，用来一步步收窄范围。下方列表可在“清单”和“目录”两种视图之间切换，目录视图按文件夹分组铺开，目录标题按层级缩进，支持拖放移动；勾选支持整枝文件夹，可批量加标签、摘标签、清空标签、复制、剪切、粘贴、删除，改动数据的按钮需要点两次确认。
+
+三、工具栏弹窗
+在任意页面点扩展图标，弹窗显示这一页的名称和网址，写标签、选目录后一键收藏。已收藏的页面再次打开弹窗，可以直接改名称、改网址、换目录、加摘标签；同一个网址被收在多个目录时，会提示“还收在另外 N 个目录”，点开逐条列出，可选中某一条单独修改，也可删掉其中重复的一条（进回收站，可恢复）。改完不满意，顶栏的“撤销修改”一键退回刚打开弹窗时的样子。
+
+四、全页管理台
+管理台用于批量整理：概览页给出书签数、网址数、标签数、未打标签数，并做 15 类健康检查，其中 6 类可一键修复；标签页可重命名、合并、删除标签，执行前说明影响条数；书签页是文件夹树双栏视图，支持复制、剪切、粘贴、回收站与撤销；配置页管理颜色、偏好、别名与目录标签。
+
+五、可选隐私组
+如果有些书签不想在侧边栏被顺手看到，可在管理台把标签或整个目录放进隐私组，侧边栏就不再显示这些内容。进入隐私视图需要按配置好的顺序点三个伪装按钮，离开可以双击侧边栏顶栏、按 Esc，或超过设定的空闲时长自动退出。说明白一点：它只挡侧边栏这一处，不加密、不改标题，浏览器书签管理器和同步仍是全量——挡的是顺手看一眼的人，不是加密。
+
+六、其他
+地址栏输入 tb 加标签可直接跳转到筛选结果；快捷键 Ctrl/Cmd+Shift+Y 打开侧边栏，Ctrl/Cmd+Shift+E 打开管理台；文件夹右键菜单可把当前页直接收藏到该目录，同一目录内相同网址不会重复创建。
+
+关于数据：本扩展没有服务器，不收集、不上传任何数据，全部读写都在你本机的浏览器书签与本地存储里完成。</pre>
+
+<h2 id="desc-en">Details · English (en-US)</h2>
+<pre>Bookmarks are easy to save and hard to find. A folder gives each bookmark exactly one home, but what you actually remember is what the page was for — and that is what tags are good at. TagMyBookmarks writes tags into the bookmark title itself, so your tags travel with your browser account instead of living in someone else's database.
+
+Tags live in the title. Each tag is appended to the bookmark title as [#tag], with your original title kept in front of it. The tags are therefore part of the bookmarks, not a private field in an extension database: the browser's own bookmark manager shows them, and they follow you across browsers, machines, and HTML exports.
+
+Side panel search. Two query boxes at the top: tags and folder conditions on the left with boolean combination (and / or / exclude), free-text over titles and URLs on the right. A "related tags" block and a folder block let you narrow the result one click at a time. The list below switches between a flat view and a folder view — folder headings are indented by level and show only that folder's own name, with the full path on hover — supports drag and drop, and lets you select a whole folder branch to tag, untag, clear tags, copy, cut, paste, or delete in bulk. Data-changing buttons ask for a second click.
+
+Toolbar popup. Click the icon on any page to see its title and URL, type tags, pick a folder, and save it in one go. On a page that is already saved, the popup edits the existing bookmark: rename it, change its URL, move it to another folder, add or remove tags. If the same URL sits in several folders, the popup says "saved in N other folders" and lists each one, so you can edit or delete a single duplicate (it goes to a recoverable trash). An "undo changes" button restores the state the popup opened with.
+
+Full management page. An overview with bookmark, URL, tag, and untagged counts plus 15 kinds of health checks (6 of them fixable in one click); a tag page to rename, merge, or delete tags with a preview of how many bookmarks are affected; a two-pane folder tree with copy, cut, paste, trash, and undo; a settings page for colors, preferences, aliases, and folder labels.
+
+Optional privacy group. If some bookmarks should not be visible at a glance in the side panel, add their tags or folders to the privacy group and they disappear from the panel. Entering the private view requires clicking three disguised buttons in a configured order; leaving it takes a double-click on the panel header, the Esc key, or the configured idle timeout. To be clear about the limits: it hides content in the side panel only. It does not encrypt anything and does not alter bookmarks — the browser's bookmark manager and sync still show everything.
+
+Also included. Type tb in the address bar to jump straight to a tag query; Ctrl/Cmd+Shift+Y opens the side panel and Ctrl/Cmd+Shift+E opens the management page; a folder context menu saves the current page into that folder without creating duplicates.
+
+Data. There is no server. Nothing is collected, transmitted, sold, or shared. Everything happens locally against your browser bookmarks and local extension storage.</pre>
+
+<h2 id="privacy">隐私声明</h2>
+<h3>单一用途（Single purpose）</h3>
+<pre>给浏览器书签添加、查询和管理标签。标签以 [#标签名] 的形式写在书签标题末尾，扩展据此提供标签筛选、相关标签收窄、目录整理与书签增删改。</pre>
+<p class="note">英文：Add, query, and manage tags on browser bookmarks. Tags are stored as a [#tag] suffix in the bookmark title, and the extension uses them to filter bookmarks, narrow results, organize folders, and edit bookmarks.</p>
+
+<h3>权限理由</h3>
+<table>
+  <tr><th>权限</th><th>理由</th></tr>
+  <tr><td><code>bookmarks</code></td><td>核心功能：读取书签树以建立标签索引，改写书签标题以写入或摘除标签，创建、移动、删除书签与文件夹。不用该权限扩展无法工作。</td></tr>
+  <tr><td><code>storage</code></td><td>保存扩展自身的设置（默认收藏目录、标签颜色、别名、隐私组）、撤销记录与回收站来源信息，仅存本机。</td></tr>
+  <tr><td><code>sidePanel</code></td><td>在浏览器侧边栏显示标签查询面板，这是扩展的主要界面。</td></tr>
+  <tr><td><code>activeTab</code></td><td>用户点击扩展图标时，读取当前标签页的标题与网址，用于展示这一页是什么、收没收过，并在收藏时写入书签。</td></tr>
+  <tr><td><code>tabs</code></td><td>从书签列表或管理台打开书签对应的页面；文件夹右键菜单需要当前标签页信息；收藏后按需新建标签页。不读取页面内容。</td></tr>
+  <tr><td><code>contextMenus</code></td><td>在文件夹与页面右键菜单中提供“添加当前页到此目录”等入口。</td></tr>
+  <tr><td><code>omnibox</code></td><td>地址栏输入 tb 直接发起标签查询。</td></tr>
+  <tr><td><code>commands</code></td><td>注册两个快捷键：打开侧边栏、打开管理台。</td></tr>
+</table>
+
+<h3>远程代码与数据使用</h3>
+<table>
+  <tr><td>远程代码</td><td>否。全部代码随包分发，不含 <code>eval</code>、<code>new Function</code>、远程脚本或远程样式。</td></tr>
+  <tr><td>数据收集</td><td>不收集、不上传。书签在本机读写，属于本地数据，不构成向开发者或第三方传输。</td></tr>
+  <tr><td>第三方共享</td><td>无。不需要勾选任何“出售或传输给第三方”的条目。</td></tr>
+  <tr><td>隐私政策 URL</td><td><a href="privacy.html">https://vivikuyo.github.io/tagmybookmarks/privacy.html</a></td></tr>
+</table>
+
+<h2 id="assets">商店素材</h2>
+<table>
+  <tr><th>项</th><th>规格与内容</th></tr>
+  <tr><td>扩展徽标</td><td><code>store/assets/logo-300.png</code>，300×300，1:1</td></tr>
+  <tr><td>小型促销磁贴</td><td><code>store/assets/promo-440x280.png</code>，440×280，可选</td></tr>
+  <tr><td>大型促销磁贴</td><td><code>store/assets/promo-1400x560.png</code>，1400×560，可选</td></tr>
+  <tr><td>屏幕截图</td><td>3 张，均 1280×800，按序上传：<code>shot-1-sidebar.png</code> 侧边栏标签查询 → <code>shot-2-overview.png</code> 管理台概览与健康检查 → <code>shot-3-dual.png</code> 管理台书签双窗</td></tr>
+  <tr><td>搜索词</td><td>书签标签、书签管理、标签管理、bookmark tags、bookmark manager、bookmarks organizer</td></tr>
+</table>
+<p class="note">截图取自真实界面原尺寸裁切后合成，没有 AI 重绘；裁掉了书签列表里的网址，只保留标签云、目录名与计数。审核时截图与实际界面必须一致，所以不使用任何重绘界面。</p>
+
+<h2 id="reviewer">给审核员的说明</h2>
+<pre>本扩展没有账号、没有付费、没有服务端。
+
+1）点击工具栏图标会弹出打标签弹窗；在任意普通网页上写标签并点“收藏”，书签会出现在所选目录，标签写在标题末尾（形如 标题 [#标签]）。
+2）点击“面板”或按 Ctrl/Cmd+Shift+Y 打开侧边栏，左侧查询框输入 标签名 回车即可筛选；a b 或 a, b 表示同时满足，a + b 或 a | b 表示任一满足，!a 表示排除，@目录名 只查目录，#标签名 只查标签。
+3）管理台按 Ctrl/Cmd+Shift+E 打开，可查看标签统计、批量改标签。
+4）删除类操作默认移入回收站：首次使用会在“其他书签”下创建 TagSpace 配置目录与回收站目录，这属于正常行为。若浏览器未配置回收站，删除会提示先设置。
+5）隐私组默认关闭，不设置就不会影响任何显示。
+6）扩展不含远程代码，全部逻辑在包内。</pre>
+
+</body>
+</html>
