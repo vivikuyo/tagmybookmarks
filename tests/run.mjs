@@ -2427,7 +2427,8 @@ ok(cssSrc.includes('.tagchip .chip-name') && cssSrc.includes('max-width: 220px')
   ok(pj.includes("{ label: ctxLabel('复制', t), run: () => copyTarget(t) }") && pj.includes("{ label: ctxLabel('剪切', t), run: () => cutTarget(t) }") && pj.includes("{ label: '复制网址', run: () => copyUrl(item.url) }"), 'T193j 书签行右键有复制、剪切、复制网址');
   ok(pj.includes('function ctxTargets(hitKey, single)') && pj.includes('app.selected.size > 1 && app.selected.has(String(hitKey))'), 'T193r 勾选模式下右键勾中的行，作用对象是整份勾选（和资源管理器一致）');
   ok(pj.includes('function clipTargets()') && pj.includes('if (i.url && seenUrl.has(i.url)) continue;'), 'T193s 勾选多条进剪贴板时同一网址只留一条，粘过去不会凭空多副本');
-  ok(pj.includes('return t.multi && n ? `${base} ${n} 项` : base;'), 'T193t 菜单直接把条数写在上面（「剪切 3 项」），不用猜处理几条');
+  ok(pj.includes('function clipSummary(t)') && pj.includes('个目录（含 ${inner} 个子目录）'), 'T193t 菜单直接写清楚搬什么：目录带「含 N 个子目录」，书签报条数');
+  ok(pj.includes('function ctxCoveredItem(t, modal)') && pj.includes('随上级一起移动'), 'T193w 勾了父目录时，菜单开头点明有几个子目录已随它一起走（否则看着像只认了 1 个）');
   ok(pj.includes("const t = ctxTargets(rowKey(item), { bookmarks: one });") && pj.includes('run: () => (t.multi ? deleteNow(t.folders, t.bookmarks) : deleteNow([], ids))'), 'T193u 勾选多条时右键删除删的是整份勾选，不是光标那一条');
   ok(pj.includes("chrome.storage.local.set({ 'panel.clip': clip })") && pj.includes("await chrome.storage.local.get(['panel.expr', 'panel.text', 'panel.clip'])"), 'T193k 剪贴板落盘，关掉侧栏再打开还在');
   ok(pj.includes('已复制 ${n} 项，到目录模式右键目录粘贴') && pj.includes('已剪切 ${n} 项，到目录模式右键目录粘贴'), 'T193l 复制的提示告诉用户去哪粘');

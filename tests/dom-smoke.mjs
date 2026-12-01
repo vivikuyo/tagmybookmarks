@@ -430,9 +430,9 @@ if (api) {
     li0.dispatch('contextmenu', { clientX: 10, clientY: 10 });
     const menuBtns = doc.querySelectorAll('.ctx-menu button');
     const labels = menuBtns.map((b) => b.textContent);
-    ok(labels.includes('复制 2 项') && labels.includes('剪切 2 项'),
-      `勾两条后右键，菜单直接写「剪切 2 项」，不是只剪光标下那一条（实际：${labels.join(' / ')}）`);
-    const cutBtn = menuBtns.find((b) => b.textContent === '剪切 2 项');
+    ok(labels.includes('复制 2 条书签') && labels.includes('剪切 2 条书签'),
+      `勾两条后右键，菜单直接写「剪切 2 条书签」，不是只剪光标下那一条（实际：${labels.join(' / ')}）`);
+    const cutBtn = menuBtns.find((b) => b.textContent === '剪切 2 条书签');
     cutBtn.dispatch('click');
     ok(!doc.querySelector('.ctx-menu'), '点过菜单项菜单就收起');
     ok(api.toastEl.textContent.includes('已剪切 2 项'), `剪切两条提示「已剪切 2 项」（实际：${api.toastEl.textContent}）`);

@@ -1350,9 +1350,11 @@ function renderFolderHead(node) {
     try { page = await activeBrowserTab(); } catch { /* 读不到就只留重命名 */ }
     const canAdd = !!(page && pageUrlAllowed(page.url));
     const t = ctxTargets(folderKey(id), { folders: [id] });
+    const coveredItem = ctxCoveredItem(t, 'dir');
     openCtx(x, y, [
       { label: '新建子文件夹', run: () => openNewFolderRow(head, node) },
       '-',
+      ...(coveredItem ? [coveredItem, '-'] : []),
       { label: ctxLabel('复制', t), run: () => copyTarget(t) },
       { label: ctxLabel('剪切', t), run: () => cutTarget(t) },
       {
@@ -1906,7 +1908,9 @@ function renderRow(item) {
     const one = ids.slice(0, 1); // 同一网址收在多处时，复制/剪切只取代表的那一条，别复制出一堆
     // 勾选模式下右键勾中的行：整份勾选一起复制/剪切/删除
     const t = ctxTargets(rowKey(item), { bookmarks: one });
+    const coveredItem = ctxCoveredItem(t, 'row');
     openCtx(e.clientX, e.clientY, [
+      ...(coveredItem ? [coveredItem, '-'] : []),
       { label: ctxLabel('复制', t), run: () => copyTarget(t) },
       { label: ctxLabel('剪切', t), run: () => cutTarget(t) },
       '-',
@@ -2134,10 +2138,46 @@ function ctxTargets(hitKey, single) {
   return { multi: true, ...clipTargets() };
 }
 
+/**
+ * 菜单文案里写清楚"到底搬什么"：勾了父目录时子目录是随它一起走的，
+ * 只报"1 项"会让人以为别的勾选被吞了，所以把"含几个子目录"也写出来。
+ */
+function clipSummary(t) {
+  const dirs = (t.folders || []).length;
+  const marks = (t.bookmarks || []).length;
+  const inner = (t.folders || []).reduce(
+    (n, fid) => n + (((app.subtreeFolders && app.subtreeFolders.get(String(fid))) || []).length),
+    0,
+  );
+  const parts = [];
+  if (dirs) parts.push(inner ? `${dirs} 个目录（含 ${inner} 个子目录）` : `${dirs} 个目录`);
+  if (marks) parts.push(`${marks} 条书签`);
+  return parts.join(' + ') || '0 项';
+}
+
 /** 菜单文案：整份勾选时把条数写进菜单，免得以为只处理了一条 */
 function ctxLabel(base, t) {
-  const n = (t.folders || []).length + (t.bookmarks || []).length;
-  return t.multi && n ? `${base} ${n} 项` : base;
+  return t.multi ? `${base} ${clipSummary(t)}` : base;
+}
+
+/** 勾了父目录时，另外那几个子目录已经在里面了：菜单开头点明，免得以为没算上 */
+function ctxCoveredItem(t, modal) {
+  if (!t.multi) return null;
+  const raw = [...app.selected];
+  if (modal === 'dir') {
+    const rawDirs = raw.filter((k) => k.startsWith('f:')).length;
+    const covered = rawDirs - (t.folders || []).length;
+    if (covered > 0) {
+      return { label: `已勾选 ${rawDirs} 个目录，其中 ${covered} 个随上级一起移动`, disabled: true };
+    }
+    return null;
+  }
+  const rawMarks = raw.filter((k) => !k.startsWith('f:')).length;
+  const covered = rawMarks - (t.bookmarks || []).length;
+  if (covered > 0) {
+    return { label: `已勾选 ${rawMarks} 条，其中 ${covered} 条随目录一起移动`, disabled: true };
+  }
+  return null;
 }
 
 /** 数据已被后台改写（标签/删除/移动）：丢掉全库快照整份重取，否则列表拿旧标题渲染 */
