@@ -956,6 +956,18 @@ if (srcId) {
     { name: '稍后', count: 2 },
   ] });
   ok(!!badColor.error && /颜色不合法/.test(badColor.error), 'E203d 非法颜色被拒绝：' + badColor.error);
+
+  // 退出时长：0–120 分钟，默认 10，0 表示不自动退出
+  const idleDefault = (await call({ type: 'state', includePrivate: true })).privacy.idleMinutes;
+  eq(idleDefault, 10, 'E203e 没配置时退出时长默认 10 分钟');
+  const setIdle = await call({ type: 'privacy:set', idleMinutes: 3 });
+  eq(setIdle.idleMinutes, 3, 'E203f 退出时长写入成功');
+  const idleAfter = (await call({ type: 'state', includePrivate: true })).privacy.idleMinutes;
+  eq(idleAfter, 3, 'E203g 退出时长读回一致');
+  const idleZero = await call({ type: 'privacy:set', idleMinutes: 0 });
+  eq(idleZero.idleMinutes, 0, 'E203h 填 0 = 不自动退出');
+  const idleBad = await call({ type: 'privacy:set', idleMinutes: 999 });
+  ok(!!idleBad.error && /0 到 120/.test(idleBad.error), 'E203i 超范围被拒绝：' + idleBad.error);
   const lockedQ = await call({ type: 'query', expr: '前端' });
   eq(lockedQ.total, before.total - vueCount, 'E205 隐私标签命中的书签在侧边栏消失');
   ok(!(lockedQ.related || []).some((t) => t.tag === 'Vue'), 'E206 相关标签也不含隐私标签');

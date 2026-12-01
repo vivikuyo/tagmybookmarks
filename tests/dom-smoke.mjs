@@ -319,7 +319,7 @@ const tail = `
 ;return { app, updateBulk, syncGroupChecks, syncRowHighlights, renderList, render, bulkAction,
   selectedFolderIds, branchKeys, folderKey, buildFolderIndex, toastEl, listEl, tagInput, toast,
   renderRow, isGroupCollapsed, applyGroupBtn, paintAct, bind, ACT_ICON, applyDensity, DENSITY_ICON, buildExpr, qEl, qTextEl, tagMenuEl, renderTagMenu, insertMenuTag, closeTagMenu,
-  onFakeClick, enterPrivateView, exitPrivateView, resetFakeSeq, renderCloud, cloudEl, fetchState };`;
+  onFakeClick, enterPrivateView, exitPrivateView, resetFakeSeq, renderCloud, cloudEl, fetchState, privIdleMs };`;
 
 const doc = new Doc();
 const win = {
@@ -657,11 +657,14 @@ if (api) {
         return {
           ok: true, tags: [], dirTags: [], dirStats: {},
           config: { colors: {} }, prefs: {},
-          privacy: { fakes: [
-            { name: '阅读', count: 4, color: '3' },
-            { name: '收藏', count: 7, color: '#2f9e63' },
-            { name: '稍后', count: 2 },
-          ] },
+          privacy: {
+            idleMinutes: 3,
+            fakes: [
+              { name: '阅读', count: 4, color: '3' },
+              { name: '收藏', count: 7, color: '#2f9e63' },
+              { name: '稍后', count: 2 },
+            ],
+          },
         };
       }
       return { ok: true };
@@ -670,8 +673,27 @@ if (api) {
     ok(api.app.fakes.map((f) => f.color).join('|') === '3|#2f9e63|',
       '侧栏接住 state 里三个按钮的颜色（漏映射会让管理台设的色不生效）：'
       + api.app.fakes.map((f) => f.color).join('|'));
+    ok(api.app.privIdleMin === 3 && api.privIdleMs() === 3 * 60 * 1000,
+      '侧栏接住退出时长并换算成毫秒：' + api.privIdleMs());
   } catch (e) {
     fail.push('伪装按钮颜色映射抛异常：' + e.message);
+  }
+}
+
+// ---------------------------------------------------------------- 隐私视图的退出时长
+
+if (api) {
+  try {
+    api.app.privIdleMin = 5;
+    ok(api.privIdleMs() === 5 * 60 * 1000, '退出时长按配置的分钟数算');
+    api.app.privIdleMin = 0;
+    ok(api.privIdleMs() === 0, '填 0 表示不自动退出（返回 0，不排定时器）');
+    api.app.privIdleMin = undefined;
+    ok(api.privIdleMs() === 10 * 60 * 1000, '没配置时回落到 10 分钟');
+    api.app.privIdleMin = 999;
+    ok(api.privIdleMs() === 120 * 60 * 1000, '超过上限按 120 分钟封顶');
+  } catch (e) {
+    fail.push('退出时长换算抛异常：' + e.message);
   }
 }
 

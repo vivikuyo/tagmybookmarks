@@ -1078,6 +1078,8 @@ function renderPrivacy() {
     warn.hidden = !bits.length;
   }
 
+  const idle = $('#privIdle');
+  if (idle) idle.value = String(p.idleMinutes == null ? 10 : p.idleMinutes);
   const fakeBox = $('#privFakeRows');
   if (fakeBox) {
     fakeBox.textContent = '';
@@ -1345,12 +1347,23 @@ function bindPrivacy() {
   }
 
 
+  const idleEl = $('#privIdle');
   const saveFakes = $('#privFakeSave');
   if (saveFakes) {
     saveFakes.addEventListener('click', () => {
       const v = fakeRowValues();
       if (v.names.some((n) => !n)) {
         toast('三个伪装按钮都要填名字', true);
+        return;
+      }
+      if (idleEl) {
+        const min = Number(String(idleEl.value).trim());
+        if (!Number.isFinite(min) || min < 0 || min > 120) {
+          toast('退出时长要填 0 到 120 之间的分钟数（0 表示不自动退出）', true);
+          idleEl.focus();
+          return;
+        }
+        savePrivacy({ fakes: buildFakes(v), idleMinutes: Math.round(min) });
         return;
       }
       savePrivacy({ fakes: buildFakes(v) });

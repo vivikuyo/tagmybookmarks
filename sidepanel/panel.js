@@ -20,6 +20,10 @@ const toastEl = $('#toast');
 const privHintEl = $('#privHint');
 const barEl = document.querySelector('.bar');
 
+// 退出时长由管理台配置（分钟，0 = 不自动退出）；默认 10 分钟
+const PRIV_IDLE_DEFAULT_MIN = 10;
+const PRIV_IDLE_MAX_MIN = 120;
+
 const app = {
   expr: '',
   data: null,
@@ -46,7 +50,8 @@ const app = {
   grpCollapsed: new Set(), // 折叠的组（会话内有效，不落盘）
   privView: false,      // 隐私视图（只在本次打开期间有效，不落盘）
   privPrev: null,       // 进入前的查询，退出还原
-  fakes: [],            // 三个伪装按钮：{name,count}
+  fakes: [],            // 三个伪装按钮：{name,count,color}
+  privIdleMin: PRIV_IDLE_DEFAULT_MIN, // 隐私视图空闲多少分钟自动退出，0 = 不自动退出
 };
 
 function send(msg) {
@@ -112,6 +117,7 @@ async function fetchState(includePrivate, onlyPrivate) {
   app.dirStats = st.dirStats || { folders: 0, deepFolders: 0, tags: 0 };
   const p = st.privacy || {};
   // 颜色要一起带过来：漏掉这一步，管理台设了色侧栏仍按名字取色（表现为「保存后没变化」）
+  app.privIdleMin = p.idleMinutes == null ? PRIV_IDLE_DEFAULT_MIN : Number(p.idleMinutes);
   app.fakes = (p.fakes || []).map((f) => ({
     name: String(f.name || ''),
     count: Number(f.count) || 0,
@@ -125,11 +131,10 @@ async function fetchState(includePrivate, onlyPrivate) {
 
 // ---------------------------------------------------------------- 隐私视图
 // 入口：在全量标签云里按顺序点三个伪装按钮（每步 2.5 秒、整体 10 秒）。
-// 退出：双击顶栏空白/品牌、Esc、10 分钟无操作、侧边栏关闭。
+// 退出：双击顶栏空白/品牌、Esc、配置的空闲时长（默认 10 分钟，0 = 不自动退出）、侧边栏关闭。
 
 const FAKE_GAP = 2500;
 const FAKE_TOTAL = 10000;
-const PRIV_IDLE = 10 * 60 * 1000;
 // 入口必须严格按管理台配置的 1→2→3 点；按钮在标签云里被名字字母序排到哪儿都不影响。
 // 乱序、插着点、同一个按钮点两下都不算，必须从头重来。
 let fakeSeq = { slot: [], last: 0, started: 0 };
@@ -147,10 +152,20 @@ function advanceFakeSeq(buf, idx) {
   return [];
 }
 
+/** 空闲多久自动退出，毫秒；0 表示不自动退出 */
+function privIdleMs() {
+  const raw = Number(app.privIdleMin);
+  const min = Number.isFinite(raw) ? raw : PRIV_IDLE_DEFAULT_MIN;
+  if (min <= 0) return 0;
+  return Math.min(min, PRIV_IDLE_MAX_MIN) * 60 * 1000;
+}
+
 function armPrivIdle() {
   clearTimeout(privIdleTimer);
   if (!app.privView) return;
-  privIdleTimer = setTimeout(() => exitPrivateView(), PRIV_IDLE);
+  const ms = privIdleMs();
+  if (!ms) return; // 0 = 不自动退出，只靠双击顶栏、Esc 或关侧栏
+  privIdleTimer = setTimeout(() => exitPrivateView(), ms);
 }
 
 function onFakeClick(slot) {

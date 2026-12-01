@@ -971,6 +971,13 @@ function fakeEntryList() {
 }
 
 /** 管理台读的隐私状态：成员、失效项、入口三槽 */
+/** 隐私视图空闲自动退出的分钟数：0 = 不自动退出，非法值回落到 10 */
+function privIdleMinutes() {
+  const n = Number(config.prefs.privIdle);
+  if (!Number.isFinite(n)) return 10;
+  return Math.min(120, Math.max(0, Math.round(n)));
+}
+
 function privacyState() {
   const info = privacyInfo();
   const tagNames = privacyTagNames();
@@ -989,6 +996,7 @@ function privacyState() {
     missingTags,
     invalidDirs,
     fakes: fakeEntryList(),
+    idleMinutes: privIdleMinutes(),
     counts: {
       tags: tagNames.length,
       dirs: dirEntries.length,
@@ -1564,6 +1572,14 @@ async function handle(msg) {
       if (kept.length !== ex.length) patch.excludeDirs = joinList(kept);
     }
 
+    if (msg.idleMinutes != null) {
+      const n = Number(msg.idleMinutes);
+      if (!Number.isFinite(n) || n < 0 || n > 120) {
+        throw new Error('退出时长要填 0 到 120 之间的分钟数（0 表示不自动退出）');
+      }
+      patch.privIdle = String(Math.round(n));
+    }
+
     if (Array.isArray(msg.fakes)) {
       for (let i = 1; i <= 3; i++) {
         const item = msg.fakes[i - 1] || {};
@@ -1592,7 +1608,7 @@ async function handle(msg) {
     const dirsChanged = Array.isArray(msg.dirs);
     if (dirsChanged) await rebuild();
     // 入口三槽（名字/假计数/颜色）只在侧栏显示，改完要它重载一次，否则要等重开侧栏才生效
-    if (dirsChanged || Array.isArray(msg.fakes)) {
+    if (dirsChanged || Array.isArray(msg.fakes) || msg.idleMinutes != null) {
       try {
         await chrome.runtime.sendMessage({ type: 'app:changed', reason: 'privacy' });
       } catch {}

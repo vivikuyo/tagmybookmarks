@@ -1056,6 +1056,9 @@ input.input, select.input { min-height: 28px; border-radius: 8px; box-sizing: bo
   background-image: repeating-linear-gradient(45deg, var(--line) 0 2px, transparent 2px 5px);
 }
 .priv-fake .fake-color:hover { border-color: var(--accent, #3b63d8); }
+/* 退出时长：贴着「保存入口」，与三个按钮一起保存 */
+.priv-idle { display: inline-flex; align-items: center; gap: 6px; color: var(--text-dim); font-size: 12px; }
+.priv-idle input { width: 64px; text-align: center; }
 .priv-tag-chip .c { font-size: 11px; color: var(--text-dim); }
 /* 隐私标签输入：候选浮层照侧边栏「打标签」候选框，不用浏览器原生 datalist */
 .priv-tag-field { position: relative; flex: 1 1 220px; min-width: 180px; max-width: 360px; }

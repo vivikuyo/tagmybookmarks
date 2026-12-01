@@ -638,8 +638,8 @@ for (const f of ['space/space.js', 'space/tags.js', 'space/overview.js', 'sidepa
   }
   ok(/row\.append\(idx, name, count, sw\);/.test(js), 'T46l 入口行渲染时带上色块，且渲染路径能拿到 paintFakeSwatch');
   const bg = readFileSync(new URL('../background.js', import.meta.url), 'utf8');
-  ok(/dirsChanged \|\| Array\.isArray\(msg\.fakes\)/.test(bg),
-    'T46m 改入口三槽（名字/计数/颜色）后通知侧栏重载，否则要重开侧栏才生效');
+  ok(/dirsChanged \|\| Array\.isArray\(msg\.fakes\) \|\| msg\.idleMinutes != null/.test(bg),
+    'T46m 改入口三槽（名字/计数/颜色/退出时长）后通知侧栏重载，否则要重开侧栏才生效');
 }
 
 // T46c：行密度三档（侧边栏），标签不做截断
