@@ -334,6 +334,7 @@ const win = {
 
 const factory = new Function(
   'document', 'window', 'chrome', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame',
+  'innerWidth', 'innerHeight',
   'ResizeObserver', 'navigator', 'setTimeout', 'clearTimeout',
   'colorFor', 'resolveColorValue', 'insertTag', 'quoteTag', 'hasTag', 'splitTagInput', 'normalizeTagOrNull', 'tagKey',
   src + tail,
@@ -350,6 +351,7 @@ try {
     win.getComputedStyle,
     (fn) => { const id = timerId++; timers.set(id, fn); return id; },
     () => {},
+    win.innerWidth, win.innerHeight,
     class { observe() {} disconnect() {} unobserve() {} },
     { userAgent: 'node', language: 'zh-CN', clipboard: { writeText: async () => {} } },
     fakeSetTimeout, fakeClearTimeout,
@@ -414,6 +416,62 @@ if (api) {
     fail.push('目录模式默认收起抛异常：' + e.message);
   }
 
+  // 勾选模式：勾两条后右键其中一条，剪切要作用在整份勾选上，粘到目录里
+  try {
+    const tick = () => new Promise((r) => setTimeout(r, 5));
+    app.group = 'dir';
+    app.dirOpen = new Set(['1', '2', '3', '5']);
+    app.allRows = rows;
+    app.data = { items: rows, counts: { all: 2 }, allTags: [] };
+    app.selected = new Set(['d:101', 'd:102']);
+    api.buildFolderIndex();
+    api.renderList();
+    const li0 = api.listEl.querySelectorAll('li.row')[0];
+    li0.dispatch('contextmenu', { clientX: 10, clientY: 10 });
+    const menuBtns = doc.querySelectorAll('.ctx-menu button');
+    const labels = menuBtns.map((b) => b.textContent);
+    ok(labels.includes('复制 2 项') && labels.includes('剪切 2 项'),
+      `勾两条后右键，菜单直接写「剪切 2 项」，不是只剪光标下那一条（实际：${labels.join(' / ')}）`);
+    const cutBtn = menuBtns.find((b) => b.textContent === '剪切 2 项');
+    cutBtn.dispatch('click');
+    ok(!doc.querySelector('.ctx-menu'), '点过菜单项菜单就收起');
+    ok(api.toastEl.textContent.includes('已剪切 2 项'), `剪切两条提示「已剪切 2 项」（实际：${api.toastEl.textContent}）`);
+
+    app.selected.clear();
+    api.renderList();
+    const head = api.listEl.querySelectorAll('.grp').find((g) => String(g.dataset.folder) === '2');
+    ok(!!head, '找到目录 F 的组头');
+    head.dispatch('contextmenu', { clientX: 10, clientY: 10 });
+    await tick();
+    const pasteBtn = doc.querySelectorAll('.ctx-menu button').find((b) => b.textContent === '粘贴到这里');
+    ok(pasteBtn && !pasteBtn.disabled, '剪贴板里有东西时「粘贴到这里」可点');
+    sent.length = 0;
+    respond = (msg) => (msg.type === 'bookmarks:paste'
+      ? { ok: true, copied: 0, moved: 2 }
+      : { ok: true, items: rows, total: rows.length, tree, inboxId: '99', counts: { all: 2 }, allTags: [] });
+    pasteBtn.dispatch('click');
+    await tick();
+    await tick();
+    const pasteMsg = sent.find((m) => m.type === 'bookmarks:paste');
+    ok(pasteMsg && pasteMsg.clip.mode === 'cut' && pasteMsg.clip.bookmarks.length === 2,
+      `粘贴把剪切的 2 条一起交给后台（实际：${pasteMsg ? JSON.stringify(pasteMsg.clip) : '没发请求'}）`);
+    ok(pasteMsg && String(pasteMsg.targetId) === '2', '粘贴的目标是右键的那个目录');
+    // 还原成后面用例熟悉的样子：两条都在、目录全展开、剪贴板空着
+    respond = () => ({ ok: true });
+    app.selected.clear();
+    app.autoOpen = null;
+    app.group = 'dir';
+    app.dirOpen = new Set(['1', '2', '3', '5']);
+    app.allRows = rows;
+    app.allTotal = rows.length;
+    app.foldersTree = tree;
+    app.data = { items: rows, counts: { all: 2 }, allTags: [] };
+    api.buildFolderIndex();
+    api.renderList();
+  } catch (e) {
+    fail.push('勾选模式右键剪切/粘贴抛异常：' + e.message);
+  }
+
   // 先把操作带的大致结构搭出来（桩里没有 HTML 解析，得手工建按钮）
   const floatEl2 = doc.querySelector('#bulkFloat');
   floatEl2.className = 'bulk-float';
@@ -425,6 +483,7 @@ if (api) {
 
   // bind()：图标注入走一遍五个动作（add / open 没有上膛文案，曾经在这里炸过）
   try {
+    api.app.bound = false; // 前面的用例可能已经跑过 boot()，图标注入要能重来一次
     api.bind();
     const acts = Object.keys(api.ACT_ICON);
     const missing = acts.filter((a) => {

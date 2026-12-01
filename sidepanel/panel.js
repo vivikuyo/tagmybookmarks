@@ -1349,11 +1349,12 @@ function renderFolderHead(node) {
     let page = null;
     try { page = await activeBrowserTab(); } catch { /* 读不到就只留重命名 */ }
     const canAdd = !!(page && pageUrlAllowed(page.url));
+    const t = ctxTargets(folderKey(id), { folders: [id] });
     openCtx(x, y, [
       { label: '新建子文件夹', run: () => openNewFolderRow(head, node) },
       '-',
-      { label: '复制', run: () => copyTarget({ folders: [id] }) },
-      { label: '剪切', run: () => cutTarget({ folders: [id] }) },
+      { label: ctxLabel('复制', t), run: () => copyTarget(t) },
+      { label: ctxLabel('剪切', t), run: () => cutTarget(t) },
       {
         label: '粘贴到这里',
         disabled: !clip,
@@ -1369,7 +1370,7 @@ function renderFolderHead(node) {
       },
       { label: '重命名文件夹', run: () => renameFolder(head, name, node) },
       '-',
-      { label: '删除（移入回收站）', danger: true, run: () => deleteNow([id], []) },
+      { label: ctxLabel('删除（移入回收站）', t), danger: true, run: () => deleteNow(t.folders, t.bookmarks) },
     ]);
   });
 
@@ -1903,15 +1904,21 @@ function renderRow(item) {
     e.preventDefault();
     const ids = nodeIdsOf(item);
     const one = ids.slice(0, 1); // 同一网址收在多处时，复制/剪切只取代表的那一条，别复制出一堆
+    // 勾选模式下右键勾中的行：整份勾选一起复制/剪切/删除
+    const t = ctxTargets(rowKey(item), { bookmarks: one });
     openCtx(e.clientX, e.clientY, [
-      { label: '复制', run: () => copyTarget({ bookmarks: one }) },
-      { label: '剪切', run: () => cutTarget({ bookmarks: one }) },
+      { label: ctxLabel('复制', t), run: () => copyTarget(t) },
+      { label: ctxLabel('剪切', t), run: () => cutTarget(t) },
       '-',
       { label: '复制网址', run: () => copyUrl(item.url) },
       { label: '编辑网址', run: () => editRowUrl(li, item) },
       { label: '重命名（标签保留）', run: () => renameRow(li, item) },
       '-',
-      { label: '删除（移入回收站）', danger: true, run: () => deleteNow([], ids) },
+      {
+        label: ctxLabel('删除（移入回收站）', t),
+        danger: true,
+        run: () => (t.multi ? deleteNow(t.folders, t.bookmarks) : deleteNow([], ids)),
+      },
     ]);
   });
   return li;
@@ -2093,6 +2100,44 @@ function deletableTargets() {
     .filter((i) => !covered.has(rowKey(i)))
     .flatMap((i) => nodeIdsOf(i));
   return { folders, bookmarks };
+}
+
+/**
+ * 放进剪贴板的最小集：最上层目录（整枝跟着走）+ 不落在这些目录里的书签。
+ * 同一网址勾在多行时只取第一条，否则粘过去会凭空多出几个副本。
+ */
+function clipTargets() {
+  const folders = selectedTopFolders();
+  const covered = new Set();
+  for (const fid of folders) {
+    for (const k of (app.subtreeKeys && app.subtreeKeys.get(fid)) || []) covered.add(k);
+  }
+  const seenUrl = new Set();
+  const bookmarks = [];
+  for (const i of selectedItems()) {
+    if (covered.has(rowKey(i))) continue;
+    if (i.url && seenUrl.has(i.url)) continue;
+    if (i.url) seenUrl.add(i.url);
+    const id = nodeIdsOf(i)[0];
+    if (id) bookmarks.push(id);
+  }
+  return { folders, bookmarks };
+}
+
+/**
+ * 右键作用对象：光标落在已勾选的行上、且勾了不止一项时，作用在整份勾选上
+ * （和资源管理器一致）；否则只作用在光标这一项。
+ */
+function ctxTargets(hitKey, single) {
+  const multi = app.selected.size > 1 && app.selected.has(String(hitKey));
+  if (!multi) return { multi: false, folders: single.folders || [], bookmarks: single.bookmarks || [] };
+  return { multi: true, ...clipTargets() };
+}
+
+/** 菜单文案：整份勾选时把条数写进菜单，免得以为只处理了一条 */
+function ctxLabel(base, t) {
+  const n = (t.folders || []).length + (t.bookmarks || []).length;
+  return t.multi && n ? `${base} ${n} 项` : base;
 }
 
 /** 数据已被后台改写（标签/删除/移动）：丢掉全库快照整份重取，否则列表拿旧标题渲染 */

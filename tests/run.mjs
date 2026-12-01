@@ -2420,16 +2420,20 @@ ok(cssSrc.includes('.tagchip .chip-name') && cssSrc.includes('max-width: 220px')
   ok(pj.includes('} else if (app.group === \'dir\') {\n    if (app.dirOpen.has(key)) app.dirOpen.delete(key);'), 'T193c 点组头在目录模式下改的是展开集合');
   ok(pj.includes('} else if (app.group === \'dir\') {\n      app.dirOpen = anyOpen ? new Set() : new Set(ids);'), 'T193d 「折叠全部/展开全部」在目录模式下作用在展开集合上');
   ok(pj.includes("{ label: '新建子文件夹', run: () => openNewFolderRow(head, node) }"), 'T193e 目录组头右键第一项是新建子文件夹');
-  ok(pj.includes("{ label: '复制', run: () => copyTarget({ folders: [id] }) }") && pj.includes("{ label: '剪切', run: () => cutTarget({ folders: [id] }) }"), 'T193f 目录整棵能复制、能剪切');
+  ok(pj.includes("const t = ctxTargets(folderKey(id), { folders: [id] });") && pj.includes("{ label: ctxLabel('复制', t), run: () => copyTarget(t) }") && pj.includes("{ label: ctxLabel('剪切', t), run: () => cutTarget(t) }"), 'T193f 目录整棵能复制、能剪切，勾了多项目录时作用于整份勾选');
   ok(pj.includes("label: '粘贴到这里',") && pj.includes('disabled: !clip,') && pj.includes('title: clipHint(),'), 'T193g 剪贴板空时「粘贴到这里」置灰并说明原因');
-  ok(pj.includes("{ label: '删除（移入回收站）', danger: true, run: () => deleteNow([id], []) }"), 'T193h 目录也能直接右键删除（进回收站）');
-  ok(pj.includes("const one = ids.slice(0, 1);") && pj.includes("{ label: '删除（移入回收站）', danger: true, run: () => deleteNow([], ids) }"), 'T193i 书签行右键：复制/剪切只取代表那一条，删除才动全部位置');
-  ok(pj.includes("{ label: '复制', run: () => copyTarget({ bookmarks: one }) }") && pj.includes("{ label: '剪切', run: () => cutTarget({ bookmarks: one }) }") && pj.includes("{ label: '复制网址', run: () => copyUrl(item.url) }"), 'T193j 书签行右键有复制、剪切、复制网址');
+  ok(pj.includes("label: ctxLabel('删除（移入回收站）', t), danger: true, run: () => deleteNow(t.folders, t.bookmarks) }"), 'T193h 目录也能直接右键删除（进回收站），勾选时删整份勾选');
+  ok(pj.includes("const one = ids.slice(0, 1);") && pj.includes("const t = ctxTargets(rowKey(item), { bookmarks: one });"), 'T193i 书签行右键：没勾选时复制/剪切只取代表那一条，勾了就是整份勾选');
+  ok(pj.includes("{ label: ctxLabel('复制', t), run: () => copyTarget(t) }") && pj.includes("{ label: ctxLabel('剪切', t), run: () => cutTarget(t) }") && pj.includes("{ label: '复制网址', run: () => copyUrl(item.url) }"), 'T193j 书签行右键有复制、剪切、复制网址');
+  ok(pj.includes('function ctxTargets(hitKey, single)') && pj.includes('app.selected.size > 1 && app.selected.has(String(hitKey))'), 'T193r 勾选模式下右键勾中的行，作用对象是整份勾选（和资源管理器一致）');
+  ok(pj.includes('function clipTargets()') && pj.includes('if (i.url && seenUrl.has(i.url)) continue;'), 'T193s 勾选多条进剪贴板时同一网址只留一条，粘过去不会凭空多副本');
+  ok(pj.includes('return t.multi && n ? `${base} ${n} 项` : base;'), 'T193t 菜单直接把条数写在上面（「剪切 3 项」），不用猜处理几条');
+  ok(pj.includes("const t = ctxTargets(rowKey(item), { bookmarks: one });") && pj.includes('run: () => (t.multi ? deleteNow(t.folders, t.bookmarks) : deleteNow([], ids))'), 'T193u 勾选多条时右键删除删的是整份勾选，不是光标那一条');
   ok(pj.includes("chrome.storage.local.set({ 'panel.clip': clip })") && pj.includes("await chrome.storage.local.get(['panel.expr', 'panel.text', 'panel.clip'])"), 'T193k 剪贴板落盘，关掉侧栏再打开还在');
   ok(pj.includes('已复制 ${n} 项，到目录模式右键目录粘贴') && pj.includes('已剪切 ${n} 项，到目录模式右键目录粘贴'), 'T193l 复制的提示告诉用户去哪粘');
   ok(pj.includes("await send({ type: 'bookmarks:paste', targetId: folderId, clip })"), 'T193m 粘贴走后台 bookmarks:paste，复用原有复制/剪切逻辑');
   ok(pj.includes("if (mode === 'cut') setClip(null);") && pj.includes('剪切是一次性的，粘完就清'), 'T193n 剪切粘完即清空，不会粘出两份');
-  ok(pj.includes("{ label: '删除（移入回收站）', danger: true, run: () => deleteNow([], ids) }"), 'T193o 删除仍走回收站那条链路');
+  ok(pj.includes('deleteNow(t.folders, t.bookmarks)') && pj.includes("await send({ type: 'delete', ids: folders.concat(bookmarks) })"), 'T193o 删除仍走回收站那条链路');
   ok(pj.includes("await send({ type: 'folder:create', parentId: String(node.id), title })") || pj.includes("type: 'folder:create'"), 'T193p 新建子文件夹沿用后台 folder:create');
   ok(pc.includes('.grp-new {') && pc.includes('.grp-new-name') && pc.includes('.grp-new-ok') && pc.includes('.grp-new-no'), 'T193q 就地新建那一行有样式，纯鼠标可点');
 }
