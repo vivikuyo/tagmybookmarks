@@ -1057,6 +1057,8 @@ input.input, select.input { min-height: 28px; border-radius: 8px; box-sizing: bo
 }
 .priv-fake .fake-color:hover { border-color: var(--accent, #3b63d8); }
 /* 退出时长：贴着「保存入口」，与三个按钮一起保存 */
+.priv-idle-block { margin-top: 16px; }
+.priv-idle-block .priv-add { align-items: center; }
 .priv-idle { display: inline-flex; align-items: center; gap: 6px; color: var(--text-dim); font-size: 12px; }
 .priv-idle input { width: 64px; text-align: center; }
 .priv-tag-chip .c { font-size: 11px; color: var(--text-dim); }

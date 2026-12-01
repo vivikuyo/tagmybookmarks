@@ -640,6 +640,27 @@ for (const f of ['space/space.js', 'space/tags.js', 'space/overview.js', 'sidepa
   const bg = readFileSync(new URL('../background.js', import.meta.url), 'utf8');
   ok(/dirsChanged \|\| Array\.isArray\(msg\.fakes\) \|\| msg\.idleMinutes != null/.test(bg),
     'T46m 改入口三槽（名字/计数/颜色/退出时长）后通知侧栏重载，否则要重开侧栏才生效');
+
+  const pn = readFileSync(new URL('../sidepanel/panel.js', import.meta.url), 'utf8');
+  const spaceHtml = readFileSync(new URL('../space/space.html', import.meta.url), 'utf8');
+  const adm = js;
+
+  // 空闲退出不能只排一个长 setTimeout：Chrome 会把不可见页面的定时器合并到分钟级，
+  // 长定时器会被推迟到远超设定值（用户实测「到点没退出」）
+  ok(!/setTimeout\(\(\) => exitPrivateView/.test(pn),
+    'T46n 空闲退出不是一个长 setTimeout');
+  ok(/setInterval\(/.test(pn) && /privIdleExpired\(/.test(pn),
+    'T46o 空闲退出用短周期轮询比墙上时间，节流下最多晚一个 tick');
+  ok(/function touchPrivIdle\(/.test(pn) && /date\.addEventListener|document\.addEventListener\('pointermove'/.test(pn),
+    'T46p 有操作只更新时间戳（移动鼠标也算），不重建定时器');
+  ok(/visibilitychange/.test(pn),
+    'T46q 页面切回可见时补一次判断（隐藏期间定时器可能被挂起）');
+
+  // 管理台：退出时长单独一个区块，单独保存
+  ok(/id="privIdleSave"/.test(spaceHtml) && /priv-idle-block/.test(spaceHtml),
+    'T46r 退出时长在管理台单独成块，有自己的保存按钮');
+  ok(/\$\('#privIdleSave'\)/.test(adm) && /savePrivacy\(\{ idleMinutes: min \}\)/.test(adm),
+    'T46s 保存时长只提交 idleMinutes，不连带重写三个入口名');
 }
 
 // T46c：行密度三档（侧边栏），标签不做截断

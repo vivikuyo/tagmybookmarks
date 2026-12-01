@@ -1356,18 +1356,36 @@ function bindPrivacy() {
         toast('三个伪装按钮都要填名字', true);
         return;
       }
-      if (idleEl) {
-        const min = Number(String(idleEl.value).trim());
-        if (!Number.isFinite(min) || min < 0 || min > 120) {
-          toast('退出时长要填 0 到 120 之间的分钟数（0 表示不自动退出）', true);
-          idleEl.focus();
-          return;
-        }
-        savePrivacy({ fakes: buildFakes(v), idleMinutes: Math.round(min) });
-        return;
-      }
       savePrivacy({ fakes: buildFakes(v) });
     });
+  }
+
+  // 退出时长单独一块，单独保存：改时长不必连带重写三个入口名
+  const saveIdle = $('#privIdleSave');
+  if (saveIdle) {
+    const readIdle = () => {
+      const raw = idleEl ? String(idleEl.value).trim() : '';
+      if (raw === '') return null;
+      const min = Number(raw);
+      if (!Number.isFinite(min) || min < 0 || min > 120) return NaN;
+      return Math.round(min);
+    };
+    saveIdle.addEventListener('click', () => {
+      const min = readIdle();
+      if (min === null || Number.isNaN(min)) {
+        toast('退出时长要填 0 到 120 之间的分钟数（0 表示不自动退出）', true);
+        if (idleEl) idleEl.focus();
+        return;
+      }
+      savePrivacy({ idleMinutes: min });
+    });
+    if (idleEl) {
+      idleEl.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        saveIdle.click();
+      });
+    }
   }
 }
 

@@ -861,6 +861,48 @@ if (api) {
   }
 }
 
+// ---------------------------------------------------------------- 隐私视图空闲自动退出
+
+if (api) {
+  try {
+    api.app.fakes = [
+      { name: '阅读', count: 4 },
+      { name: '收藏', count: 7 },
+      { name: '稍后', count: 2 },
+    ];
+    // 0.00166 分钟 ≈ 100 毫秒，把「分钟」压成毫秒来跑真实定时器
+    const TINY_MIN = 1 / 600;
+    respond = (msg) => {
+      if (msg.type === 'state') {
+        return {
+          ok: true,
+          config: { colors: {} },
+          prefs: {},
+          tags: [{ tag: '前端', count: 1 }],
+          dirTags: [],
+          dirStats: { folders: 0, deepFolders: 0, tags: 0 },
+          privacy: { idleMinutes: TINY_MIN, fakes: api.app.fakes },
+        };
+      }
+      if (msg.type === 'query') {
+        return { ok: true, items: [], total: 0, counts: { all: 0, untagged: 0 }, related: [], allTags: [], untaggedTotal: 0 };
+      }
+      return { ok: true };
+    };
+    api.resetFakeSeq();
+    api.onFakeClick(0);
+    api.onFakeClick(1);
+    api.onFakeClick(2);
+    ok(api.app.privView === true, '进入隐私视图，等待空闲自动退出');
+    await new Promise((r) => setTimeout(r, 1500));
+    ok(api.app.privView === false,
+      '超过设定的空闲时长后真的自己退出了（长定时器被节流就退不掉，必须轮询墙上时间）');
+  } catch (e) {
+    fail.push('空闲自动退出抛异常：' + e.message);
+  }
+  try { await api.exitPrivateView(); } catch {}
+}
+
 console.log(`dom-smoke：通过 ${pass.length} 项，失败 ${fail.length} 项`);
 for (const f of fail) console.log(' ✗ ' + f);
 if (fail.length) process.exitCode = 1;

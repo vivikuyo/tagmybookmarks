@@ -95,6 +95,8 @@ async function boot() {
   } catch (e) {
     toast(e.message, true);
   }
+  // 在隐私视图里收到 app:changed（比如管理台改了退出时长）按新值重排，别把已过去的时间清零
+  if (app.privView) armPrivIdle(false);
 
   // 隐私视图里不要从旧会话恢复查询：进入时已经清空，boot 恢复会把旧条件又塞回来
   if (!app.privView) {
@@ -139,6 +141,7 @@ const FAKE_TOTAL = 10000;
 // 乱序、插着点、同一个按钮点两下都不算，必须从头重来。
 let fakeSeq = { slot: [], last: 0, started: 0 };
 let privIdleTimer = null;
+let privIdleSeen = 0; // 最近一次有操作（点击/按键/滚动/移动）的时间戳
 
 function resetFakeSeq() {
   fakeSeq.slot = [];
@@ -160,12 +163,45 @@ function privIdleMs() {
   return Math.min(min, PRIV_IDLE_MAX_MIN) * 60 * 1000;
 }
 
-function armPrivIdle() {
-  clearTimeout(privIdleTimer);
+function stopPrivIdle() {
+  if (privIdleTimer) {
+    clearInterval(privIdleTimer);
+    privIdleTimer = null;
+  }
+}
+
+/** 记一次「有操作」，只动时间戳，不重建定时器 */
+function touchPrivIdle() {
+  privIdleSeen = Date.now();
+}
+
+/** 现在是不是已经超过设定时长没操作了 */
+function privIdleExpired() {
+  if (!app.privView) return false;
+  const ms = privIdleMs();
+  if (!ms) return false;
+  return Date.now() - privIdleSeen >= ms;
+}
+
+// 不用一个长 setTimeout：Chrome 对不可见页面会把定时器合并到分钟级，长定时器可能被
+// 推迟到远超设定值（表现为「到点没退出」）。改成短周期轮询比墙上时间，最多晚一个 tick。
+function armPrivIdle(resetClock) {
+  stopPrivIdle();
   if (!app.privView) return;
   const ms = privIdleMs();
+  if (resetClock !== false || !privIdleSeen) privIdleSeen = Date.now();
   if (!ms) return; // 0 = 不自动退出，只靠双击顶栏、Esc 或关侧栏
-  privIdleTimer = setTimeout(() => exitPrivateView(), ms);
+  const tick = Math.min(15000, Math.max(500, Math.round(ms / 4)));
+  privIdleTimer = setInterval(() => {
+    if (!app.privView) {
+      stopPrivIdle();
+      return;
+    }
+    if (privIdleExpired()) {
+      stopPrivIdle();
+      exitPrivateView();
+    }
+  }, tick);
 }
 
 function onFakeClick(slot) {
@@ -201,6 +237,7 @@ async function enterPrivateView() {
   try {
     await fetchState(true, true);
   } catch {}
+  privIdleSeen = 0;
   armPrivIdle();
   await run();
 }
@@ -208,8 +245,8 @@ async function enterPrivateView() {
 async function exitPrivateView() {
   if (!app.privView) return;
   app.privView = false;
-  clearTimeout(privIdleTimer);
-  privIdleTimer = null;
+  stopPrivIdle();
+  privIdleSeen = 0;
   const prev = app.privPrev;
   app.privPrev = null;
   document.body.classList.remove('priv-view');
@@ -249,13 +286,24 @@ function bindPrivacyExit() {
         e.stopPropagation();
         exitPrivateView();
       } else {
-        armPrivIdle();
+        touchPrivIdle();
       }
     },
     true
   );
-  document.addEventListener('pointerdown', () => armPrivIdle(), true);
-  document.addEventListener('wheel', () => armPrivIdle(), { capture: true, passive: true });
+  const touch = () => {
+    if (app.privView) touchPrivIdle();
+  };
+  document.addEventListener('pointerdown', touch, true);
+  document.addEventListener('pointermove', touch, { capture: true, passive: true });
+  document.addEventListener('wheel', touch, { capture: true, passive: true });
+  document.addEventListener('scroll', touch, { capture: true, passive: true });
+  // 页面被隐藏期间定时器会被节流甚至挂起，回到可见时补一次判断
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !app.privView) return;
+    if (privIdleExpired()) exitPrivateView();
+    else armPrivIdle(false);
+  });
 }
 
 function bind() {

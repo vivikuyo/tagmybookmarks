@@ -178,11 +178,18 @@
         <div id="privFakeRows" class="priv-fakes"></div>
         <div class="priv-add">
           <button id="privFakeSave" class="btn small">保存入口</button>
+          <span class="hint">每步 2.5 秒、整体 10 秒；双击侧边栏顶栏或按 Esc 立即退出。</span>
+        </div>
+      </div>
+
+      <div class="priv-block priv-idle-block">
+        <h3>隐私视图：空闲自动退出 <span class="hint">超过这段时间没有任何操作（点击、按键、滚动或移动鼠标）就自动退出隐私视图，回到普通列表。填 0 表示不自动退出，只能双击侧边栏顶栏、按 Esc 或关闭侧边栏退出。上限 120 分钟。</span></h3>
+        <div class="priv-add">
           <label class="priv-idle" for="privIdle">无操作
             <input id="privIdle" class="input" type="number" min="0" max="120" step="1" value="10" />
-            分钟后退出
+            分钟后自动退出
           </label>
-          <span class="hint">每步 2.5 秒、整体 10 秒；双击侧边栏顶栏或按 Esc 立即退出。退出时长填 0 表示不自动退出（上限 120 分钟），与三个按钮一起保存。</span>
+          <button id="privIdleSave" class="btn small">保存时长</button>
         </div>
       </div>
     </div>
