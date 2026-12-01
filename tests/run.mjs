@@ -682,6 +682,21 @@ for (const f of ['space/space.js', 'space/tags.js', 'space/overview.js', 'sidepa
     'T46x 弹窗标签框鼠标移回也能重开候选');
 }
 
+// T46y：收藏到的目录面板要能纯鼠标新建目录（不许只留快捷键入口）
+{
+  const html = readFileSync(new URL('../popup/popup.html', import.meta.url), 'utf8');
+  const pu = readFileSync(new URL('../popup/popup.js', import.meta.url), 'utf8');
+  ok(/id="destNew"[^>]*>＋ 新建</.test(html), 'T46y 目录面板有常驻的「＋ 新建」按钮');
+  ok(/id="destNewRow"/.test(html) && /id="destNewOk"[^>]*>创建</.test(html) && /id="destNewCancel"[^>]*>取消</.test(html),
+    'T46z 新建时有输入框和「创建 / 取消」两个按钮，不靠回车');
+  ok(/class(?:Name)? = 'dest-plus'|className = 'dest-plus'/.test(pu) && /openNewDest\(f\.id, destRowLabel\(f\)/.test(pu),
+    'T46aa 每行右侧的「＋」能直接建这一级的子目录');
+  ok(/dest-quicknew/.test(pu) && /在「\$\{p\.label\}」下新建/.test(pu),
+    'T46ab 搜不到目录时列表里给一行「新建」，点了把关键词带进输入框');
+  ok(/destNewOk\) destNewOk\.addEventListener\('click', \(\) => submitNewDest\(\)\)/.test(pu),
+    'T46ac 点「创建」提交，不需要记快捷键');
+}
+
 // T46c：行密度三档（侧边栏），标签不做截断
 {
   const html = readFileSync(new URL('../sidepanel/panel.html', import.meta.url), 'utf8');
@@ -2338,7 +2353,8 @@ ok(cssSrc.includes('.tagchip .chip-name') && cssSrc.includes('max-width: 220px')
   ok(!ph.includes('<select id="destSelect"') && !pj.includes('destSelect'), 'T190b 原生 select 整套撤掉');
   ok(pj.includes('function renderDestList()') && pj.includes('function pickDest(id)') && pj.includes('function openDest()') && pj.includes('function markText(text, words)'), 'T190c 渲染/选中/展开/高亮四个函数都在');
   ok(pj.includes("words.every((w) => (f.hay || '').includes(w))") && pj.includes("`${segs.join(' / ')} ${n.title || ''}`.toLowerCase()"), 'T190d 搜索按名字和整条路径匹配，空格分词取交集');
-  ok(pj.includes("destSearch.addEventListener('keydown'") && pj.includes("moveDest(e.key === 'ArrowDown' ? 1 : -1)") && pj.includes("if (f) pickDest(f.id)"), 'T190e 方向键移动、回车落第一个');
+  ok(pj.includes("destSearch.addEventListener('keydown'") && pj.includes("moveDest(e.key === 'ArrowDown' ? 1 : -1)")
+    && /if \(f\) \{\s*pickDest\(f\.id\);/.test(pj), 'T190e 方向键移动、回车落第一个（没有匹配时回车改成开新建行）');
   ok(ph.includes('<div id="mainView"') && pj.includes('mainView.hidden = true;') && pj.includes('mainView.hidden = false;') && pj.includes('destPage.hidden = false;'), 'T190f 第二页切换只藏主视图，不重建 DOM：已输入的标签和改过的名称都不会丢');
   ok(!pc.includes('can-pick') && !ph.includes('dest-grow') && !pj.includes('can-pick'), 'T190k 撤掉常驻撑高，「收藏到」不再被弹性空白推到最底');
   ok(pc.includes('max-height: 500px') && !pc.includes('body.picking') && !pj.includes('picking') && !pc.includes('.dest-panel'), 'T190l 列表按 600 上限封顶，浮层与撑高那套全部拆掉');

@@ -222,6 +222,38 @@ body {
   background: var(--bg-soft); color: var(--text); font: inherit; font-size: 12.5px;
 }
 .dest-search:focus { outline: none; border-color: var(--accent); background: var(--bg); }
+/* 搜索框右边常驻一个「＋ 新建」：不记快捷键也能建目录 */
+.dest-tools { display: flex; align-items: center; gap: 6px; margin: 8px 10px 4px; }
+.dest-tools .dest-search { flex: 1 1 auto; min-width: 0; margin: 0; }
+.dest-newbtn {
+  flex: 0 0 auto; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--bg-soft); color: var(--text-dim); font: inherit; font-size: 12px; cursor: pointer;
+}
+.dest-newbtn:hover { border-color: var(--accent); color: var(--text); }
+/* 新建时的输入行：父目录写清楚，两个按钮都在，全程鼠标可完成 */
+.dest-newrow {
+  display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+  margin: 4px 10px 2px; padding: 6px 8px;
+  border: 1px solid var(--accent); border-radius: 6px; background: var(--bg-soft);
+}
+.dest-newrow-parent { flex: 1 1 100%; color: var(--text-dim); font-size: 11px; }
+.dest-newname {
+  flex: 1 1 auto; min-width: 0; padding: 4px 6px; border: 1px solid var(--line); border-radius: 5px;
+  background: var(--bg); color: var(--text); font: inherit; font-size: 12px;
+}
+.dest-newname:focus { outline: none; border-color: var(--accent); }
+.dest-newok, .dest-newcancel {
+  flex: 0 0 auto; padding: 4px 8px; border-radius: 5px; font: inherit; font-size: 11.5px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--bg); color: var(--text);
+}
+.dest-newok { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+/* 每行右侧的「＋」：悬停或选中时显形，点它就在这一级下面建子目录 */
+.dest-item .dest-plus {
+  flex: 0 0 auto; width: 16px; text-align: center; border-radius: 4px;
+  color: var(--text-dim); opacity: 0; font-size: 12px; line-height: 1;
+}
+.dest-item:hover .dest-plus, .dest-item.on .dest-plus, .dest-item.sel .dest-plus { opacity: 1; }
+.dest-item .dest-plus:hover { background: var(--bg); color: var(--accent); }
 /* 600 - 返回条 34 - 搜索框 38 - 边距 12 ≈ 516，留一点余量取 500 */
 .dest-list { flex: 1 1 auto; overflow-y: auto; max-height: 500px; padding: 0 6px; }
 .dest-item {

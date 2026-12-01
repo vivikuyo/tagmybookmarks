@@ -16,6 +16,12 @@ const destBack = $('#destBack');
 const destHead = $('#destHead');
 const destSearch = $('#destSearch');
 const destList = $('#destList');
+const destNewBtn = $('#destNew');
+const destNewRow = $('#destNewRow');
+const destNewParentEl = $('#destNewParent');
+const destNewName = $('#destNewName');
+const destNewOk = $('#destNewOk');
+const destNewCancel = $('#destNewCancel');
 const previewEl = $('#tagPreview');
 const tagMenuEl = $('#tagMenu');
 
@@ -436,6 +442,16 @@ function renderDestList() {
   }
   if (!destRows.length) {
     showDestEmpty('没有匹配的目录');
+    const kw = destSearch.value.trim();
+    if (kw) {
+      const p = destParentInfo();
+      const mk = document.createElement('button');
+      mk.type = 'button';
+      mk.className = 'dest-empty dest-quicknew';
+      mk.textContent = `＋ 在「${p.label}」下新建 “${kw}”`;
+      mk.addEventListener('click', () => openNewDest(p.id, p.label, kw));
+      destList.append(mk);
+    }
     return;
   }
   destRows.forEach((f, i) => {
@@ -469,6 +485,18 @@ function renderDestList() {
       c.textContent = String(f.total);
       b.append(c);
     }
+    if (f.id) {
+      // 这一级下面再建一个：鼠标点这个「＋」，不用记快捷键
+      const plus = document.createElement('span');
+      plus.className = 'dest-plus';
+      plus.textContent = '＋';
+      plus.title = '在这个目录下新建子文件夹';
+      plus.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openNewDest(f.id, destRowLabel(f), '');
+      });
+      b.append(plus);
+    }
     b.addEventListener('click', () => pickDest(f.id));
     destList.append(b);
   });
@@ -478,6 +506,7 @@ function renderDestList() {
 
 function openDest() {
   if (!destPage) return;
+  closeNewDest();
   destSearch.value = '';
   destIdx = destFailed || !foldersFlat.length ? -1 : 0;
   renderDestList();
@@ -569,6 +598,73 @@ async function loadFolders() {
     } catch {}
   }
   paintDestPick();
+}
+
+// ---------------------------------------------------------------- 新建目录
+// 全程鼠标可达：搜索框旁「＋ 新建」建在选中目录下，行尾「＋」建这一级的子目录，
+// 搜不到目录时列表里直接给一行「新建」。回车只是顺手的加速，不是唯一入口。
+
+let destNewParentId = '';
+let destNewBusy = false;
+
+function destRowLabel(f) {
+  const segs = f && f.path ? f.path.split(PATH_SEP).filter(Boolean) : [];
+  return segs.length ? segs.slice(-2).join(' › ') : ((f && f.title) || 'TagSpace 收件箱（默认）');
+}
+
+function destParentInfo() {
+  if (destId) {
+    const f = foldersFlat.find((x) => x.id === destId);
+    if (f) return { id: f.id, label: destRowLabel(f) };
+  }
+  return { id: '', label: 'TagSpace 收件箱（默认）' };
+}
+
+function openNewDest(parentId, parentLabel, preset) {
+  if (!destNewRow) return;
+  destNewParentId = parentId || '';
+  destNewParentEl.textContent = `在「${parentLabel || 'TagSpace 收件箱（默认）'}」下新建：`;
+  destNewName.value = preset || '';
+  destNewRow.hidden = false;
+  destNewName.focus();
+  destNewName.select();
+}
+
+function closeNewDest() {
+  if (!destNewRow || destNewRow.hidden) return;
+  destNewRow.hidden = true;
+  destNewName.value = '';
+}
+
+async function submitNewDest() {
+  if (!destNewRow || destNewRow.hidden || destNewBusy) return;
+  const name = destNewName.value.trim();
+  if (!name) {
+    destNewName.focus();
+    toast('先写个文件夹名', true);
+    return;
+  }
+  if (name.length > 80) {
+    toast('文件夹名别超过 80 个字', true);
+    return;
+  }
+  const parentId = destNewParentId || inboxFolderId;
+  if (!parentId) {
+    toast('收件箱还没准备好，稍等一下再试', true);
+    return;
+  }
+  destNewBusy = true;
+  try {
+    const r = await send({ type: 'folder:create', parentId, title: name });
+    closeNewDest();
+    await loadFolders();
+    await pickDest(r.id); // 建完直接选中它（已收藏时就是挪过去）
+    toast(`已新建「${r.title || name}」`);
+  } catch (e) {
+    toast(e.message, true);
+  } finally {
+    destNewBusy = false;
+  }
 }
 
 // ---------------------------------------------------------------- 标签候选
@@ -827,6 +923,27 @@ if (destPick) {
       openDest();
     }
   });
+  if (destNewBtn) {
+    destNewBtn.addEventListener('click', () => {
+      const p = destParentInfo();
+      openNewDest(p.id, p.label, '');
+    });
+  }
+  if (destNewOk) destNewOk.addEventListener('click', () => submitNewDest());
+  if (destNewCancel) destNewCancel.addEventListener('click', closeNewDest);
+  if (destNewName) {
+    destNewName.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitNewDest();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation(); // 只收这一行，不连面板一起关
+        closeNewDest();
+        destSearch.focus();
+      }
+    });
+  }
   destSearch.addEventListener('input', () => {
     destIdx = 0;
     renderDestList();
@@ -840,7 +957,15 @@ if (destPick) {
     if (e.key === 'Enter') {
       e.preventDefault();
       const f = destRows[destIdx] || destRows[0];
-      if (f) pickDest(f.id);
+      if (f) {
+        pickDest(f.id);
+      } else {
+        const kw = destSearch.value.trim();
+        if (kw) {
+          const p = destParentInfo();
+          openNewDest(p.id, p.label, kw);
+        }
+      }
       return;
     }
     if (e.key === 'Escape') {

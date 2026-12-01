@@ -1028,6 +1028,37 @@ if (srcId) {
 
   await call({ type: 'privacy:set', tags: [], dirs: [] });
 }
+// ------------------------------------------------------------ E204：收藏到里新建目录
+
+console.log('E204 收藏到里新建目录');
+{
+  const nf = await call({ type: 'folder:create', parentId: '1', title: '  E204 新目录  ' });
+  ok(nf.ok && nf.id, 'E204a 在书签栏下新建目录成功：' + JSON.stringify(nf));
+  eq(nf.title, 'E204 新目录', 'E204b 名字两头的空格被去掉');
+  ok(nodes.get(nf.id) && nodes.get(nf.id).title === 'E204 新目录', 'E204c 目录真的写进书签树');
+  ok(nodes.get('1').children.includes(nf.id), 'E204d 落在指定的父目录下');
+
+  const sub = await call({ type: 'folder:create', parentId: nf.id, title: 'E204 子目录' });
+  ok(sub.ok && nodes.get(sub.id).parentId === nf.id, 'E204e 能在新建的目录里再建下一级');
+
+  const atLeaf = await call({ type: 'folder:create', parentId: bm1.id, title: '不该建出来' });
+  ok(!!atLeaf.error && /不是目录/.test(atLeaf.error), 'E204f 拿书签当父级被拒绝：' + atLeaf.error);
+  ok(!nodes.get('1').children.some((id) => nodes.get(id) && nodes.get(id).title === '不该建出来'),
+    'E204g 被拒绝时没有脏数据');
+
+  const noParent = await call({ type: 'folder:create', title: '无父级' });
+  ok(!!noParent.error && /缺少目标目录/.test(noParent.error), 'E204h 缺父级被拒绝：' + noParent.error);
+
+  const ghost = await call({ type: 'folder:create', parentId: 'no-such-id', title: '无主目录' });
+  ok(!!ghost.error && /不在了/.test(ghost.error), 'E204i 父级不存在时给可读提示：' + ghost.error);
+
+  const after = await call({ type: 'folders:list' });
+  const flatIds = [];
+  const walk = (ns) => ns.forEach((n) => { flatIds.push(n.id); walk(n.children || []); });
+  walk(after.tree || []);
+  ok(flatIds.includes(nf.id) && flatIds.includes(sub.id), 'E204j 新建的目录出现在目录列表里（面板能选到）');
+}
+
 console.log(`\n通过 ${pass} 项`);
 if (failures.length) {
   console.log(`失败 ${failures.length} 项：\n`);

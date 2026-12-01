@@ -47,7 +47,16 @@
       <button id="destBack" class="dest-back" type="button" title="返回">←</button>
       <span class="dest-title">选择收藏目录</span>
     </div>
-    <input id="destSearch" class="dest-search" type="text" placeholder="搜目录，回车选第一个" autocomplete="off" spellcheck="false" />
+    <div class="dest-tools">
+      <input id="destSearch" class="dest-search" type="text" placeholder="搜目录名" autocomplete="off" spellcheck="false" />
+      <button id="destNew" class="dest-newbtn" type="button" title="在当前选中的目录下新建文件夹">＋ 新建</button>
+    </div>
+    <div id="destNewRow" class="dest-newrow" hidden>
+      <span id="destNewParent" class="dest-newrow-parent"></span>
+      <input id="destNewName" class="dest-newname" type="text" placeholder="新文件夹名" autocomplete="off" spellcheck="false" />
+      <button id="destNewOk" class="dest-newok" type="button">创建</button>
+      <button id="destNewCancel" class="dest-newcancel" type="button">取消</button>
+    </div>
     <div id="destList" class="dest-list" role="listbox"></div>
   </section>
 

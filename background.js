@@ -1779,6 +1779,15 @@ async function handle(msg) {
     const parentId = String(msg.parentId || '');
     const title = String(msg.title || '').trim() || '新建文件夹';
     if (!parentId) return { error: '缺少目标目录' };
+    // 父级必须是目录：拿书签 id 进来时 Chrome 的报错很含糊，先挡一道并说人话
+    try {
+      const [parent] = await chrome.bookmarks.get(parentId);
+      if (parent && parent.url) {
+        return { error: `「${parent.title || '这条书签'}」是书签，不是目录，不能在里面建文件夹` };
+      }
+    } catch {
+      return { error: '目标目录已经不在了，刷新一下再试' };
+    }
     let node;
     try {
       node = await chrome.bookmarks.create({ parentId, title });
