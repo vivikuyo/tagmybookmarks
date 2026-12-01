@@ -382,6 +382,25 @@ body[data-density="ultra"] { --caret-w: 4px; --caret-h: 7px; --caret-box: 12px; 
 .grp.grp-hit .grp-caret,
 .grp.grp-hit .grp-n { color: var(--accent); }
 .grp-top { font-weight: 700; }
+/* 右键「新建子文件夹」时就地出的一行：输入框 + 创建 / 取消，全鼠标可用 */
+.grp-new {
+  display: flex; align-items: center; gap: 5px;
+  padding: 3px 8px 4px; background: var(--bg-soft);
+  border-top: 1px dashed var(--line);
+}
+.grp-new-name {
+  flex: 1 1 auto; min-width: 0;
+  padding: 2px 5px; border: 1px solid var(--accent); border-radius: 4px;
+  background: var(--bg); color: var(--text); font: inherit; font-size: 11.5px;
+}
+.grp-new-name:focus { outline: none; }
+.grp-new-ok, .grp-new-no {
+  flex: 0 0 auto; padding: 2px 7px; border-radius: 4px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--bg); color: var(--text);
+  font: inherit; font-size: 11px;
+}
+.grp-new-ok { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+
 body[data-density="compact"] .grp { padding: 3px 6px 2px; }
 body[data-density="ultra"] .grp { padding: 2px 6px 1px; font-size: 11px; }
 body[data-density="ultra"] .grp .grp-n { font-size: 10px; }

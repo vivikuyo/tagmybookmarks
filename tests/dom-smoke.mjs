@@ -380,6 +380,7 @@ const tree = [
 if (api) {
   const app = api.app;
   app.group = 'dir';
+  app.dirOpen = new Set();
   app.allRows = rows;
   app.allTotal = rows.length;
   app.foldersTree = tree;
@@ -389,6 +390,29 @@ if (api) {
   app.colors = {};
   app.prefs = {};
   app.dirEnabled = true;
+
+  // 目录模式默认全收起：一进来只看到目录名，不铺几千行书签
+  try {
+    app.allRows = rows;
+    app.allTotal = rows.length;
+    app.foldersTree = tree;
+    app.data = { items: [], counts: { all: 2 }, allTags: [] };
+    app.autoOpen = null;
+    app.dirOpen = new Set();
+    api.buildFolderIndex();
+    api.renderList();
+    const heads = api.listEl.querySelectorAll('.grp');
+    const rowEls = api.listEl.querySelectorAll('li.row');
+    const collapsedHeads = api.listEl.querySelectorAll('.grp.collapsed');
+    ok(heads.length >= 1 && collapsedHeads.length === heads.length && rowEls.length === 0,
+      `目录模式默认收起：组头全折叠、书签行 0 条（组头 ${heads.length} / 折叠 ${collapsedHeads.length} / 行 ${rowEls.length}）`);
+    // 展开顶层目录后书签行才出来
+    app.dirOpen = new Set(['1', '2', '3', '5']);
+    api.renderList();
+    ok(api.listEl.querySelectorAll('li.row').length === rows.length, '展开目录后书签行才渲染');
+  } catch (e) {
+    fail.push('目录模式默认收起抛异常：' + e.message);
+  }
 
   // 先把操作带的大致结构搭出来（桩里没有 HTML 解析，得手工建按钮）
   const floatEl2 = doc.querySelector('#bulkFloat');
@@ -581,6 +605,7 @@ if (api) {
   try {
     app.group = 'dir';
     app.grpCollapsed.clear();
+    app.dirOpen = new Set(['1', '2', '3', '5']);
     app.autoOpen = null;
     app.selected.clear();
     api.renderList();

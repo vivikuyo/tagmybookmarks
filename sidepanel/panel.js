@@ -47,7 +47,8 @@ const app = {
   pendingLoad: false,   // 上一页被截断，列表末尾还有没取完的
   loadingMore: false,   // 正在自动加载下一页（防重复触发）
   listRows: 6,          // 列表保底几行（硬底线 6，拖动只能往上加；云区高度按内容自适应）
-  grpCollapsed: new Set(), // 折叠的组（会话内有效，不落盘）
+  grpCollapsed: new Set(), // 清单模式下折叠的组（会话内有效，不落盘）
+  dirOpen: new Set(),      // 目录模式下展开的目录（空 = 全部收起，这是默认状态）
   privView: false,      // 隐私视图（只在本次打开期间有效，不落盘）
   privPrev: null,       // 进入前的查询，退出还原
   fakes: [],            // 三个伪装按钮：{name,count,color}
@@ -100,7 +101,11 @@ async function boot() {
 
   // 隐私视图里不要从旧会话恢复查询：进入时已经清空，boot 恢复会把旧条件又塞回来
   if (!app.privView) {
-    const saved = await chrome.storage.local.get(['panel.expr', 'panel.text']);
+    const saved = await chrome.storage.local.get(['panel.expr', 'panel.text', 'panel.clip']);
+    if (saved['panel.clip'] && typeof saved['panel.clip'] === 'object') {
+      const c = saved['panel.clip'];
+      setClip({ mode: c.mode, bookmarks: c.bookmarks, folders: c.folders });
+    }
     if (saved['panel.expr']) qEl.value = saved['panel.expr'];
     if (qTextEl && saved['panel.text']) qTextEl.value = saved['panel.text'];
   }
@@ -339,6 +344,8 @@ function bind() {
     if (app.autoOpen) {
       // 查询期间只改临时展开集合：不然"折叠全部"会把平时的手动记忆一起改掉
       app.autoOpen = anyOpen ? new Set() : new Set(ids);
+    } else if (app.group === 'dir') {
+      app.dirOpen = anyOpen ? new Set() : new Set(ids);
     } else {
       app.grpCollapsed = anyOpen ? new Set(ids) : new Set();
     }
@@ -1072,6 +1079,8 @@ function isGroupCollapsed(id) {
   // 否则"之前手动折叠过 / 点过折叠全部"的目录会一直是收起状态，
   // 既不会被命中展开，手动点也压不过它（点只改 autoOpen）。
   if (app.autoOpen) return !app.autoOpen.has(key);
+  // 目录模式反过来记「展开」：进了目录模式先看到一排目录名，别一进来就铺几千行
+  if (app.group === 'dir') return !app.dirOpen.has(key);
   return app.grpCollapsed.has(key);
 }
 
@@ -1341,14 +1350,26 @@ function renderFolderHead(node) {
     try { page = await activeBrowserTab(); } catch { /* 读不到就只留重命名 */ }
     const canAdd = !!(page && pageUrlAllowed(page.url));
     openCtx(x, y, [
+      { label: '新建子文件夹', run: () => openNewFolderRow(head, node) },
+      '-',
+      { label: '复制', run: () => copyTarget({ folders: [id] }) },
+      { label: '剪切', run: () => cutTarget({ folders: [id] }) },
+      {
+        label: '粘贴到这里',
+        disabled: !clip,
+        title: clipHint(),
+        run: () => pasteClipInto(id),
+      },
+      '-',
       {
         label: '添加当前页到此目录',
         disabled: !canAdd,
         title: canAdd ? (page.title || page.url) : '当前标签页不可收藏（仅支持网页和本地文件）',
         run: () => addCurrentPageToFolder(node),
       },
-      '-',
       { label: '重命名文件夹', run: () => renameFolder(head, name, node) },
+      '-',
+      { label: '删除（移入回收站）', danger: true, run: () => deleteNow([id], []) },
     ]);
   });
 
@@ -1374,6 +1395,9 @@ function toggleFolder(id) {
     // 查询期间的展开是临时的：手动点只改这份临时集合，不污染平时的手动折叠记忆
     if (collapsedNow) app.autoOpen.add(key);
     else app.autoOpen.delete(key);
+  } else if (app.group === 'dir') {
+    if (app.dirOpen.has(key)) app.dirOpen.delete(key);
+    else app.dirOpen.add(key);
   } else if (app.grpCollapsed.has(key)) {
     app.grpCollapsed.delete(key);
   } else {
@@ -1511,6 +1535,7 @@ async function addCurrentPageToFolder(node) {
     const id = String(node.id);
     if (isGroupCollapsed(id)) {
       if (app.autoOpen) app.autoOpen.add(id);
+      else if (app.group === 'dir') app.dirOpen.add(id);
       else app.grpCollapsed.delete(id);
       applyFoldBtn();
     }
@@ -1518,6 +1543,135 @@ async function addCurrentPageToFolder(node) {
   } catch (e) {
     toast(e.message || '添加失败', true);
   }
+}
+
+// ---------------------------------------------------------------- 剪贴板（复制 / 剪切 / 粘贴）
+// 清单模式下复制或剪切，切到目录模式在目标目录上右键粘贴。
+// 放内存 + 落盘：关掉侧栏再打开，剪贴板还在，粘之前不用重新复制一遍。
+let clip = null; // { mode: 'copy' | 'cut', bookmarks: [id], folders: [id] }
+
+function setClip(next) {
+  const bms = (next && next.bookmarks) || [];
+  const fds = (next && next.folders) || [];
+  clip = (bms.length || fds.length)
+    ? { mode: next.mode === 'cut' ? 'cut' : 'copy', bookmarks: bms.map(String), folders: fds.map(String) }
+    : null;
+  try {
+    chrome.storage.local.set({ 'panel.clip': clip }).catch(() => {});
+  } catch {}
+}
+
+function clipHint() {
+  if (!clip) return '剪贴板是空的：先右键复制或剪切';
+  const n = (clip.bookmarks || []).length + (clip.folders || []).length;
+  return `剪贴板：${clip.mode === 'cut' ? '剪切' : '复制'}了 ${n} 项`;
+}
+
+function copyTarget(target) {
+  setClip({ mode: 'copy', bookmarks: target.bookmarks || [], folders: target.folders || [] });
+  const n = (target.bookmarks || []).length + (target.folders || []).length;
+  toast(`已复制 ${n} 项，到目录模式右键目录粘贴`);
+}
+
+function cutTarget(target) {
+  setClip({ mode: 'cut', bookmarks: target.bookmarks || [], folders: target.folders || [] });
+  const n = (target.bookmarks || []).length + (target.folders || []).length;
+  toast(`已剪切 ${n} 项，到目录模式右键目录粘贴`);
+}
+
+async function pasteClipInto(folderId) {
+  if (!clip) return toast('剪贴板是空的：先右键复制或剪切', true);
+  const mode = clip.mode;
+  try {
+    const r = await send({ type: 'bookmarks:paste', targetId: folderId, clip });
+    if (mode === 'cut') setClip(null); // 剪切是一次性的，粘完就清
+    // 粘进去的对象要看得见：把目标目录展开
+    const key = String(folderId);
+    if (app.autoOpen) app.autoOpen.add(key);
+    else if (app.group === 'dir') app.dirOpen.add(key);
+    await reloadRows();
+    const n = mode === 'cut' ? (r.moved || 0) : (r.copied || 0);
+    toast(`已${mode === 'cut' ? '剪切' : '复制'} ${n} 项到此目录`);
+  } catch (e) {
+    toast(e.message || '粘贴失败', true);
+  }
+}
+
+/** 右键删除：单条/单个目录走同一条回收站链路，撤销栈照旧 */
+async function deleteNow(folders, bookmarks) {
+  if (!folders.length && !bookmarks.length) return;
+  let r = await send({ type: 'delete', ids: folders.concat(bookmarks) });
+  if (r.needTrash) {
+    const ok = await askTrashSetup();
+    if (!ok) return toast('已取消：先在管理页设置回收站');
+    r = await send({ type: 'delete', ids: folders.concat(bookmarks) });
+  }
+  app.selected.clear();
+  await reloadRows();
+  const what = folders.length ? `（含 ${folders.length} 个目录）` : '';
+  const extra = r.covered ? `，其中 ${r.covered} 条随目录` : '';
+  if (r.purged) toast(`已彻底删除 ${r.purged} 项${what}`);
+  else toast(`已移入回收站 ${r.trashed || 0} 项${what}${extra}`);
+}
+
+/** 目录上右键「新建子文件夹」：就地出一行输入，点「创建」，不必记快捷键 */
+function openNewFolderRow(head, node) {
+  const nextEl = head.nextElementSibling;
+  if (nextEl && nextEl.classList && nextEl.classList.contains('grp-new')) {
+    const box = nextEl.querySelector('input');
+    if (box) box.focus();
+    return;
+  }
+  const row = document.createElement('div');
+  row.className = 'grp-new';
+  row.style.paddingLeft = indentPx((node.depth || 0) + 1);
+  const input = document.createElement('input');
+  input.className = 'grp-new-name';
+  input.type = 'text';
+  input.placeholder = '新文件夹名';
+  input.spellcheck = false;
+  const okBtn = document.createElement('button');
+  okBtn.type = 'button';
+  okBtn.className = 'grp-new-ok';
+  okBtn.textContent = '创建';
+  const noBtn = document.createElement('button');
+  noBtn.type = 'button';
+  noBtn.className = 'grp-new-no';
+  noBtn.textContent = '取消';
+  const close = () => row.remove();
+  const submit = async () => {
+    const name = input.value.trim();
+    if (!name) {
+      input.focus();
+      return;
+    }
+    if (name.length > 80) return toast('文件夹名别超过 80 个字', true);
+    try {
+      const r = await send({ type: 'folder:create', parentId: String(node.id), title: name });
+      close();
+      const key = String(node.id);
+      if (app.autoOpen) app.autoOpen.add(key);
+      else app.dirOpen.add(key); // 建完把父目录展开，新目录才看得见
+      await reloadRows();
+      toast(`已新建「${r.title || name}」`);
+    } catch (e) {
+      toast(e.message, true);
+    }
+  };
+  okBtn.addEventListener('click', submit);
+  noBtn.addEventListener('click', close);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      submit();
+    } else if (e.key === 'Escape') {
+      e.stopPropagation();
+      close();
+    }
+  });
+  row.append(input, okBtn, noBtn);
+  head.after(row);
+  input.focus();
 }
 
 // ---------------------------------------------------------------- 右键菜单（复制网址 / 重命名）
@@ -1744,13 +1898,20 @@ function renderRow(item) {
     await moveDragged({ parentId: pid, index: childFolderCount(pid) + Math.max(pos, 0) });
   });
 
-  // 右键：复制网址 / 重命名（标签保留）
+  // 右键：复制 / 剪切 / 复制网址 / 重命名 / 删除（清单模式与目录模式同一套）
   li.addEventListener('contextmenu', (e) => {
     e.preventDefault();
+    const ids = nodeIdsOf(item);
+    const one = ids.slice(0, 1); // 同一网址收在多处时，复制/剪切只取代表的那一条，别复制出一堆
     openCtx(e.clientX, e.clientY, [
+      { label: '复制', run: () => copyTarget({ bookmarks: one }) },
+      { label: '剪切', run: () => cutTarget({ bookmarks: one }) },
+      '-',
       { label: '复制网址', run: () => copyUrl(item.url) },
       { label: '编辑网址', run: () => editRowUrl(li, item) },
       { label: '重命名（标签保留）', run: () => renameRow(li, item) },
+      '-',
+      { label: '删除（移入回收站）', danger: true, run: () => deleteNow([], ids) },
     ]);
   });
   return li;
