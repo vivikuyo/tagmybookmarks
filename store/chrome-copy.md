@@ -265,44 +265,23 @@ https://vivikuyo.github.io/tagmybookmarks/privacy.html
 
 ***
 
-## 12. 版本更新说明（1.0.13）
+## 12. 版本更新说明（1.0.14）
 
 **Chrome 应用商店后台没有「What's new in this version」这个字段**（包 / 商品详情 / 隐私 / 分发四个标签里都没有），扩展也不像 Google Play 那样按版本显示更新日志。这段文字的正确去处只有 GitHub Release 正文，以及下面可选的做法：在商品详情末尾加一个「最新更新」小节（会长期留在描述里，下次发版要自己改）。
 
 商品详情末尾可选追加（英文）：
 
 ```
-What's new in 1.0.13: the folder tree starts collapsed; right-click a folder to create a subfolder, copy, cut, paste or delete it; the clipboard also works from the flat list, so you can copy there and paste in the folder view; folders themselves can be dragged onto other folders; cut-and-paste no longer leaves a duplicate copy; unchecking a subfolder now truly excludes it.
+What's new in 1.0.14: fixed a blank strip under the side panel's tag cloud. After a search leaves only a few related tags, the cloud now shrinks to fit its content instead of holding a fixed minimum height; the list below gets the space back. Dragging the divider still works when the cloud is crowded.
 ```
 
 商品详情末尾可选追加（中文）：
 
 ```
-1.0.13 更新：目录树默认收起；右键文件夹可新建子文件夹、复制、剪切、粘贴、删除；清单里也能复制剪切，切到目录模式粘贴即可；文件夹本身可以拖到别的文件夹里；剪切粘贴不再留副本；取消勾选的下级目录真的不算。
+1.0.14 更新：修复侧边栏标签云下方多出一块空白的问题。搜索后相关标签只剩一两个时，标签云现在按内容收高，不再保留固定的最小高度，多出来的空间还给下面的列表；标签很多时拖动分隔条的用法不变。
 ```
 
-1.0.13 的完整说明见 GitHub Release 正文（`https://github.com/vivikuyo/tagmybookmarks/releases/tag/v1.0.13`）。
-
-英文：
-
-
-
-```
-Two fixes. When a folder and the bookmarks inside it are selected in the same delete operation, those bookmarks are no longer removed permanently: they now move to the trash together with the folder and can be restored. The side panel's folder view no longer flattens nested folders: each level is indented, a row shows only that folder's own name, and the full path moved to the tooltip.
-```
-
-中文：
-
-
-
-```
-修复两处问题。同一批操作中同时选中目录及其内部书签时，这些书签不再被永久删除，而是随目录一起移入回收站，可撤销恢复。侧边栏目录视图不再把下级目录平铺到同一层：现按层级缩进，每行只显示该级目录名，完整路径移至鼠标悬停提示。
-```
-
-
-
-***
-
+1.0.14 的完整说明见 GitHub Release 正文（`https://github.com/vivikuyo/tagmybookmarks/releases/tag/v1.0.14`）。
 ## 13. 需注意的一处表述更正
 
 现有 Edge 商店描述中写的是「标签以 `[tag]` 形式追加到标题」，与代码实际写入格式不一致。`lib/title.js` 的 `buildTitle()` 写入的是 `[#tag]`，配置组为 `[**...]`。Chrome 这份文案已按实际格式写作 `[#tag]`；Edge 商店详情页建议同步更正，避免审核时与实际行为不一致。

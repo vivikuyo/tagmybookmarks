@@ -115,28 +115,23 @@ Gives the popup temporary access to the current tab when the user clicks the ext
 | Support / 反馈 | `https://github.com/vivikuyo/tagmybookmarks/issues` |
 | Privacy policy | `https://github.com/vivikuyo/tagmybookmarks/blob/main/PRIVACY.md` |
 
-## 9. 更新说明（1.0.13）
+## 9. 更新说明（1.0.14）
 
 **后台没有「What's new」输入框**：Chrome 的包 / 商品详情 / 隐私 / 分发四个标签里都没有这个字段，Edge 的 Details for <language> 页同样只有名字、描述、图标、宣传图、截图、YouTube、搜索词。更新日志写在哪里，见 `chrome-copy.md` 第 12 节：GitHub Release 正文是唯一的正式去处，商品描述末尾可选加一段「最新更新」。
 
 发给用户看的一行摘要（放描述或 Release 开头都行）：
 
 ```
-The folder tree starts collapsed; right-click a folder to create a subfolder, copy, cut, paste or delete; the clipboard also works from the flat list; folders can be dragged onto other folders; cut-and-paste no longer leaves a duplicate copy; unchecking a subfolder now truly excludes it.
-```
-
-英文：
-
-```
-Two fixes. Deleting a folder no longer permanently deletes the bookmarks inside it when they are selected in the same batch: those bookmarks now follow the folder into the trash and can be restored. The side panel's folder view no longer flattens nested folders: each level is indented, a row shows only that folder's own name, and the full path moved to the tooltip.
+Fixed a blank strip under the side panel's tag cloud: after a search leaves only a few related tags, the cloud now shrinks to fit its content instead of keeping a fixed minimum height. Dragging the divider still works when the cloud is crowded.
 ```
 
 中文：
 
 ```
-修复两处问题。同一批里勾选了目录和它里面的书签时，删除不再把这些书签彻底删掉，而是随目录一起进回收站，可以撤销恢复。侧边栏目录视图不再把下几层目录平铺到同一层：现在按层级缩进，每行只显示本级名字，完整路径放到悬停提示里。
+修复侧边栏标签云下方的空白：搜索后相关标签只剩一两个时，标签云现在按内容收高，不再保留固定的最小高度。标签很多时，拖动分隔条调整空间的用法不变。
 ```
 
+1.0.14 的完整说明见 GitHub Release 正文（`https://github.com/vivikuyo/tagmybookmarks/releases/tag/v1.0.14`）。
 ## 10. 别填的
 
 - `store/assets/logo-300.png` 是 Edge 专用的 300×300，Chrome 没有这个规格，别传。Chrome 的商店图标用 `icons/icon128.png`。
