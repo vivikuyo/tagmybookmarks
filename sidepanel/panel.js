@@ -2804,8 +2804,11 @@ function layoutClouds() {
     }, 0);
   const capLive = Math.max(60, capByList - offH);
 
-  // 云区总高 = 内容需要多少就多少（自适应），不吃满预算也不留空白
-  let total = Math.max(88, Math.min(needSum, capLive));
+  // 云区总高 = 内容需要多少就多少（自适应），不吃满预算也不留空白。
+  // 88 的下限只在"内容多到被列表挤扁"时兜底；内容本来就只有一两行时不能硬撑到 88——
+  // 分出去的高度没人填（栏是按内容定的），多出来的那截就是筛选后目录栏下面那块空白。
+  // 所以下限跟着内容走：min(88, needSum)。
+  let total = Math.max(Math.min(88, needSum), Math.min(needSum, capLive));
   const shares = allocateCloudHeights(needs, Math.round(total));
 
   const apply = () => {

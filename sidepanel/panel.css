@@ -188,7 +188,8 @@ body {
 .cloud-area {
   flex: 0 0 auto;
   height: var(--cloud-space, 44vh);
-  min-height: 88px;
+  /* 最小高度交给 JS 按内容算（--cloud-space）：写死 88px 会在标签只剩一行时撑出一块空白 */
+  min-height: 0;
   overflow: hidden;
   display: flex; flex-direction: column;
 }

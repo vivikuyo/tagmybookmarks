@@ -1985,7 +1985,8 @@ ok(cssSrc.includes('.tagchip .chip-name') && cssSrc.includes('max-width: 220px')
   const pn = readFileSync(new URL('../sidepanel/panel.js', import.meta.url), 'utf8');
   ok(pn.includes('function paneContentHeight(pane)') && pn.includes('el.getBoundingClientRect().bottom - cTop + padB'), 'T162a 用 chip 底边量内容真实高度（容器偏高/偏矮都不影响）');
   ok(pn.includes('const rows = Math.max(1, count ? Math.min(want, count) : want);') && pn.includes('reserve += measured[i] || rowH;'), 'T162b 保底高度按真实行逐条累加，行数按数据条数收（不足 N 条就少留）');
-  ok(pn.includes('let total = Math.max(88, Math.min(needSum, capLive));') && pn.includes('const capByList = Math.max(96, m.H - m.chrome - m.reserve - 2);'), 'T162c 云区随标签数量自适应，只受"列表保底行数"约束');
+  ok(pn.includes('let total = Math.max(Math.min(88, needSum), Math.min(needSum, capLive));') && !pn.includes('Math.max(88, Math.min(needSum, capLive))') && pn.includes('const capByList = Math.max(96, m.H - m.chrome - m.reserve - 2);'), 'T162c 云区随标签数量自适应，只受"列表保底行数"约束；88 下限不得超过内容高度（否则筛选后留白）');
+  ok(/\.cloud-area \{[^}]*min-height: 0;/.test(readFileSync(new URL('../sidepanel/panel.css', import.meta.url), 'utf8')) && !readFileSync(new URL('../sidepanel/panel.css', import.meta.url), 'utf8').includes('min-height: 88px'), 'T162c3 CSS 云区最小高度不再写死 88px（否则 JS 算得再准也会被撑出空白）');
   ok(pn.includes('const over = cloud.scrollHeight - cloud.clientHeight;') && pn.includes('const give = Math.min(over + 1, surplus);'), 'T162c2 第二遍实测：谁在滚就补谁的，不靠测量精确');
   ok(pn.includes('`${Math.round(total + offH)}px`'), 'T162d 云区总高是唯一真值（含关掉那栏的标题行），先定总高再分两朵');
   ok(pn.includes('function allocateCloudHeights(needs, budget)') && pn.includes('const fair = Math.floor(Math.max(0, left) / Math.max(1, rem));'), 'T162e 瀑布式分配：短的先拿够自己需要的，余量留给下一朵（不同时缩）');

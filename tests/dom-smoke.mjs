@@ -319,6 +319,7 @@ const tail = `
 ;return { app, updateBulk, syncGroupChecks, syncRowHighlights, renderList, render, bulkAction,
   selectedFolderIds, branchKeys, folderKey, buildFolderIndex, toastEl, listEl, tagInput, toast,
   renderRow, isGroupCollapsed, applyGroupBtn, paintAct, bind, ACT_ICON, applyDensity, DENSITY_ICON, buildExpr, qEl, qTextEl, tagMenuEl, renderTagMenu, insertMenuTag, closeTagMenu,
+  layoutClouds, allocateCloudHeights, paneContentHeight,
   onFakeClick, enterPrivateView, exitPrivateView, resetFakeSeq, renderCloud, cloudEl, fetchState, privIdleMs };`;
 
 const doc = new Doc();
@@ -1095,6 +1096,47 @@ if (api) {
     fail.push('空闲自动退出抛异常：' + e.message);
   }
   try { await api.exitPrivateView(); } catch {}
+}
+
+// ---------------------------------------------------------------- 云区留白：标签只剩一行 + 目录栏关闭
+
+try {
+  // 桩里没有 HTML 解析，手工搭出真实结构：#cloudArea > .tags-pane(head + cloud) + .dir-pane.off(head)
+  // 桩的尺寸全是 0，按真实浏览器量级手工给：标题行 22、一行 chip 24
+  const mk = (cls) => { const e = new El('div'); e.className = cls; return e; };
+  const sized = (el, h) => { Object.defineProperty(el, 'offsetHeight', { value: h, configurable: true }); return el; };
+  // 面板载入时已经按 #cloudArea 造过一个空壳挂在 body 上，直接拿它当云区，别另造一个
+  const area = doc.querySelector('#cloudArea');
+  area.className = 'cloud-area';
+  const tagsPane = mk('pane tags-pane');
+  const tagsHead = sized(mk('pane-head'), 22);
+  const cloud = mk('cloud');
+  const chip = mk('tag');
+  chip.getBoundingClientRect = () => ({ top: 0, left: 0, height: 24, width: 60, bottom: 24, right: 60 });
+  // 桩没有 scrollHeight（真实浏览器是数字）：第二遍"谁在滚补谁"靠它判断，不补会得到 NaN
+  cloud.scrollHeight = 0;
+  cloud.append(chip);
+  tagsPane.append(tagsHead, cloud);
+  const dirPane = mk('pane dir-pane off');
+  const dirHead = sized(mk('pane-head'), 22);
+  dirPane.append(dirHead);
+  area.append(tagsPane, dirPane);
+  // 桩的选择器不认「:scope >」，直接告诉 layoutClouds 云区里有哪些栏
+  area.querySelectorAll = (sel) => (String(sel).includes('.pane') ? [tagsPane, dirPane] : []);
+  let space = '';
+  area.style.setProperty = (k, v) => { if (k === '--cloud-space') space = String(v); };
+
+  api.layoutClouds();
+  console.log('DBG after', JSON.stringify(tagsPane.style), space);
+  const total = parseFloat(space);
+  const content = parseFloat(tagsPane.style.height) + 22;
+  ok(Number.isFinite(total) && total > 0, '云区高度算出来了（标签一行 + 目录栏关闭）');
+  ok(total - content <= 1, `云区高度贴合内容，不留空白（云区 ${total}px，内容 ${content}px）`);
+  ok(parseFloat(tagsPane.style.height) >= 44, '标签栏仍保有最小可读高度');
+  // 反向：内容很多时仍受"列表保底行数"约束，不会把列表吃光
+  ok(Math.max(...api.allocateCloudHeights([900, 900], 300)) <= 300, '内容很多时两朵云合计不超过预算');
+} catch (e) {
+  fail.push('云区留白用例抛异常：' + e.message);
 }
 
 console.log(`dom-smoke：通过 ${pass.length} 项，失败 ${fail.length} 项`);
